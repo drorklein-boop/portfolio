@@ -192,8 +192,8 @@
 
       <div class="form-row">
         <div class="fg full">
-          <label>מספר נייר ערך</label>
-          <input type="text" id="fSecId" placeholder="1159169 / 5139886 / 5139910..." style="direction:ltr;text-align:left;">
+          <label>מספר נייר ערך או סימול מניה בארה"ב</label>
+          <input type="text" id="fSecId" placeholder="1159169 / SONY / AAPL..." style="direction:ltr;text-align:left;">
         </div>
       </div>
       <div class="form-row">
@@ -333,7 +333,7 @@ async function addStock() {
   const show   = m => { errEl.textContent = m; errEl.style.display = 'block'; };
   errEl.style.display = 'none';
 
-  const secId   = document.getElementById('fSecId').value.trim().replace(/\D/g, '');
+  const secId   = document.getElementById('fSecId').value.trim().toUpperCase().replace(/[^A-Z0-9.]/g, '');
   const amount  = parseFloat(document.getElementById('fAmount').value);
   const _d = document.getElementById('fBuyDay').value.padStart(2,'0');
   const _m = document.getElementById('fBuyMonth').value.padStart(2,'0');
