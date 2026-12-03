@@ -574,7 +574,7 @@ html[dir=ltr] .coords{text-align:left}
 // מצב ארצי: בזמן מלחמה או איסור כללי של רשות התעופה האזרחית משנים כאן ל־true
 var NATIONAL_BAN = { active:false, text:'בגלל המצב הביטחוני רשות התעופה האזרחית אסרה על הטסת רחפנים לפנאי בכל הארץ.', since:'', link:'' };
 // חשבונות משתמשים: אחרי פתיחת פרויקט ב Supabase מדביקים כאן את הכתובת והמפתח הציבורי (anon). כל עוד ריק, הכול נשמר רק בדפדפן.
-var SUPABASE = { url:'', anonKey:'' };
+var SUPABASE = { url:'https://uyxvzoajktwwhusztgja.supabase.co', anonKey:'sb_publishable_kHl3b-daWTpKt8RyVn-xwg_RT1O9wng', providers:['google'] };
 // ---- שפה: עברית או אנגלית. הטקסטים בקוד כתובים בעברית, והתרגום לאנגלית נמצא במילון EN
 var LANG='he'; try{ var savedL=localStorage.getItem('flightcheck.lang'); if(savedL==='en') LANG='en';
   else if(!savedL){ // ביקור ראשון: אם הדפדפן לא בעברית וגם לא נמצאים בשעון ישראל, פותחים באנגלית
@@ -1357,7 +1357,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='37', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='38', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
@@ -1477,6 +1477,7 @@ function setAccount(u){
     btn.appendChild(el('span',{class:'av','aria-hidden':'true',text:(first[0]||'?').toUpperCase()})); btn.appendChild(el('span',{class:'nm',text:first})); }
   else { btn.className='acct'; btn.setAttribute('aria-label',t('כניסה')); btn.appendChild(el('span',{class:'av out','aria-hidden':'true',text:'👤'})); btn.appendChild(el('span',{class:'nm',text:t('כניסה')})); }
 }
+function pvOn(p){ return !SUPABASE.providers||SUPABASE.providers.indexOf(p)>=0; }
 function openLogin(){
   var root=document.getElementById('dlg'); root.replaceChildren();
   function pv(cls,mark,label,provider){ return el('button',{class:'pv '+cls,type:'button',onclick:function(){ if(!sb){ toast('ההתחברות תעבוד אחרי שהאתר יעלה לאינטרנט'); return; } sb.auth.signInWithOAuth({provider:provider,options:{redirectTo:location.href.split('#')[0]}}); }},[el('i',{'aria-hidden':'true',text:mark}),label]); }
@@ -1485,9 +1486,9 @@ function openLogin(){
     el('div',{class:'lghero'},[el('button',{class:'x lgx',type:'button','aria-label':t('סגירה'),text:'✕',onclick:close}),el('h2',{id:'lgnT',text:t('כניסה')}),
       el('div',{class:'perks'},[el('span',{},[el('b',{text:'💾'}),t('ימי הצילום ורשימת הציוד נשמרים בחשבון')]),el('span',{},[el('b',{text:'📱'}),t('אותם נתונים בטלפון ובמחשב')])])]),
     el('div',{class:'lg'},[
-      pv('g','G',t('המשך עם Google'),'google'),
-      pv('ms','M',t('המשך עם Microsoft'),'azure'),
-      pv('fb','f',t('המשך עם Facebook'),'facebook'),
+      pvOn('google')&&pv('g','G',t('המשך עם Google'),'google'),
+      pvOn('azure')&&pv('ms','M',t('המשך עם Microsoft'),'azure'),
+      pvOn('facebook')&&pv('fb','f',t('המשך עם Facebook'),'facebook'),
       el('div',{class:'or',text:t('או במייל, בלי סיסמה')}),
       em,
       el('button',{class:'go',type:'button',text:t('שלחו לי קישור כניסה'),onclick:function(){ var v=em.value.trim(); if(!/^\S+@\S+\.\S+$/.test(v)){ toast('צריך כתובת מייל תקינה'); em.focus(); return; } if(!sb){ toast('ההתחברות תעבוד אחרי שהאתר יעלה לאינטרנט'); return; }
