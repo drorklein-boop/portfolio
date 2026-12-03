@@ -770,7 +770,7 @@ var dayInput=document.getElementById('day'); dayInput.value=todayISO();
 // point in polygon
 function inRing(p,r){ var x=p[0],y=p[1],ins=false; for(var i=0,j=r.length-1;i<r.length;j=i++){ var xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1]; if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi)) ins=!ins; } return ins; }
 function inPoly(p,g){ var polys=g.type==='Polygon'?[g.coordinates]:g.coordinates; return polys.some(function(pl){ return inRing(p,pl[0]) && !pl.slice(1).some(function(h){ return inRing(p,h); }); }); }
-function zonesAt(p){ return ZONES.features.filter(function(f){ return inPoly(p,f.geometry); }); }
+function zonesAt(p){ var seen={}; return ZONES.features.filter(function(f){ if(!inPoly(p,f.geometry)) return false; var q=f.properties, k=(q.c||'')+'|'+(q.n||'')+'|'+(q.k||''); if(seen[k]) return false; seen[k]=1; return true; }); }
 
 // map
 function key(k){ return k==='$type'?['geometry-type']:k==='$id'?['id']:['get',k]; }
@@ -1362,7 +1362,7 @@ function render(){
 
   var air=el('div',{class:'sec tint-air'},[el('h2',{text:t('מרחב אווירי')})]);
   if(NATIONAL_BAN.active) air.appendChild(el('p',{class:'hint',style:'color:var(--no);font-weight:700',text:t(NATIONAL_BAN.text)}));
-  var infos=s.zones.map(zoneInfo).sort(function(a,b){return b.rank-a.rank;});
+  var seenZ={}; var infos=s.zones.map(zoneInfo).filter(function(z){ var k=z.name+'|'+z.vt+'|'+z.why; if(seenZ[k]) return false; seenZ[k]=1; return true; }).sort(function(a,b){return b.rank-a.rank;});
   if(!infos.length){ air.appendChild(el('div',{class:'row'},[badge('b-ok',t('אין כאן הגבלה במפה הרשמית'))])); air.appendChild(el('span',{class:'small',text:t('המקום לא נמצא באזור אסור, מוגבל או מסוכן, ולא בתחום שדה תעופה או שמורה.')})); }
   infos.forEach(function(z){
     var box=el('div',{class:'zone'},[
@@ -1494,7 +1494,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='44', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='45', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
