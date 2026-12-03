@@ -848,6 +848,8 @@ function isPhone(){ return window.matchMedia('(max-width:760px)').matches; }
   window.addEventListener('resize',function(){ if(!isPhone()){ pn.classList.remove('min','full'); pn.style.height=''; } else apply(SHEET.state,true); });
   if(isPhone()) apply('mid');
 })();
+// v41: בטלפון הקרדיט של המפה מתחיל מקופל (כפתור i), כדי שלא יכסה את כפתורי ההגדלה
+if(isPhone()){ map.once('load',function(){ setTimeout(function(){ [].forEach.call(document.querySelectorAll('.maplibregl-ctrl-attrib'),function(a){ a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); }); },300); }); }
 // v39: בטלפון בלי סיבוב והטיה של המפה בשתי אצבעות, כדי שהזזה והגדלה יהיו יציבות
 if(window.matchMedia('(max-width:760px)').matches){ try{ map.touchZoomRotate.disableRotation(); map.touchPitch.disable(); }catch(e){} }
 function sizeHint(){ var pn=document.querySelector('.panel'); if(pn) document.documentElement.style.setProperty('--pw',pn.offsetWidth+'px'); }
