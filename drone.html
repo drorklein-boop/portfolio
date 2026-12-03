@@ -556,19 +556,19 @@ html[dir=ltr] .coords{text-align:left}
  input,select,textarea{font-size:16px!important}
  button,a,.grab{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  button:active{transform:scale(.97);transition:transform .08s}
- .panel>.panel-head{display:flex!important;position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;z-index:6;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:6px!important;border:0;border-radius:16px;background:rgba(255,255,255,.9)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(0,0,0,.16)}
- .panel>.panel-head .brand{order:2;display:block}
- .panel>.panel-head .brand>b{display:none}
- .panel>.panel-head .brand .row{display:flex;gap:4px;flex-wrap:nowrap}
- .panel>.panel-head .brand .row .btn{width:40px;height:40px;min-width:0;padding:0;border-radius:12px;font-size:0;display:flex;align-items:center;justify-content:center}
- .panel #phonesBtn::before{content:'☎';font-size:18px}
- .panel #myShootsBtn::before{content:'📅';font-size:18px}
- .panel #loginBtn .nm{display:none}
- .panel #loginBtn .av{font-size:14px}
- .panel>.panel-head .search{order:1;flex:1;min-width:0;margin:0}
- .panel>.panel-head .search input{height:40px}
- .panel>.panel-head .search .btn{height:40px;padding:0 12px}
- .panel>.panel-head .results{order:3;flex-basis:100%;max-height:45vh;overflow:auto}
+ body>.panel-head{display:flex!important;position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;z-index:6;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:6px!important;border:0;border-radius:16px;background:rgba(255,255,255,.9)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(0,0,0,.16)}
+ body>.panel-head .brand{order:2;display:block}
+ body>.panel-head .brand>b{display:none}
+ body>.panel-head .brand .row{display:flex;gap:4px;flex-wrap:nowrap}
+ body>.panel-head .brand .row .btn{width:40px;height:40px;min-width:0;padding:0;border-radius:12px;font-size:0;display:flex;align-items:center;justify-content:center}
+ body>.panel-head #phonesBtn::before{content:'☎';font-size:18px}
+ body>.panel-head #myShootsBtn::before{content:'📅';font-size:18px}
+ body>.panel-head #loginBtn .nm{display:none}
+ body>.panel-head #loginBtn .av{font-size:14px}
+ body>.panel-head .search{order:1;flex:1;min-width:0;margin:0}
+ body>.panel-head .search input{height:40px}
+ body>.panel-head .search .btn{height:40px;padding:0 12px}
+ body>.panel-head .results{order:3;flex-basis:100%;max-height:45vh;overflow:auto}
  body .side{top:calc(66px + env(safe-area-inset-top))}
  body .layers,body .a11y{top:calc(66px + env(safe-area-inset-top))}
  .maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{bottom:var(--sheet,52dvh)}
@@ -588,9 +588,9 @@ html[dir=ltr] .coords{text-align:left}
  .panel.inview #profHold{display:none}
  #profHold .profchip{margin:0}
  .whenpick.tap{pointer-events:auto;z-index:2;-webkit-appearance:none;appearance:none;font-size:16px;cursor:pointer;background:transparent;border:0;color:transparent}
- .osmc{display:block;position:fixed;z-index:1;right:6px;bottom:calc(var(--sheet,52dvh) + 4px);font-size:10px;line-height:1;padding:3px 5px;border-radius:6px;background:rgba(255,255,255,.7);color:#555;text-decoration:none}
+ .osmc{display:block;position:fixed;z-index:1;left:6px;bottom:calc(var(--sheet,52dvh) + 4px);font-size:10px;line-height:1;padding:3px 5px;border-radius:6px;background:rgba(255,255,255,.7);color:#555;text-decoration:none}
  html[dir=ltr] .maphint{left:12px!important;right:84px!important}
- html[dir=ltr] .osmc{right:auto;left:6px}
+ html[dir=ltr] .osmc{left:auto;right:6px}
 }
 </style>
 </head>
@@ -794,7 +794,8 @@ var HOME_VIEW={center:[35.0,31.45],zoom:6.8}, BOUNDS=[[31.0,27.6],[39.0,35.2]];
 var INTRO_MODE='eilat', MAPINTRO=(INTRO_MODE==='map'&&!REDUCED);
 var map = new maplibregl.Map({ container:'map', pixelRatio:Math.max(window.devicePixelRatio||1,1.5), style:'https://tiles.openfreemap.org/styles/liberty', center:!MAPINTRO?HOME_VIEW.center:[34.955,32.835], zoom:!MAPINTRO?HOME_VIEW.zoom:12.6, pitch:!MAPINTRO?0:42, bearing:!MAPINTRO?0:115, minZoom:!MAPINTRO?5.9:2, maxBounds:!MAPINTRO?BOUNDS:null, maxZoom:18, renderWorldCopies:false, attributionControl:{compact:true} });
 var navCtl=new maplibregl.NavigationControl({showCompass:false});
-map.addControl(navCtl,LANG==='en'?'bottom-right':'bottom-left');
+function navPos(l){ var ph=window.matchMedia('(max-width:760px)').matches; return (l==='en')!==ph?'bottom-right':'bottom-left'; }
+map.addControl(navCtl,navPos(LANG));
 var labelLayers=[];
 function labelField(){ return LANG==='en' ? ['coalesce',['get','name:en'],['get','name:latin'],['get','name']] : ['coalesce',['get','name:he'],['get','name']]; }
 var marker=null;
@@ -864,6 +865,10 @@ function isPhone(){ return window.matchMedia('(max-width:760px)').matches; }
 // v42: בטלפון שורת "אני מטיס" עוברת מהסרגל העליון לראש החלק התחתון (במסך הבית)
 (function(){ var pc=document.getElementById('profBtn'), bd=document.getElementById('body'); if(!pc||!bd) return; var home=pc.parentNode, next=pc.nextSibling, hold=document.createElement('div'); hold.id='profHold';
   function place(){ if(isPhone()){ if(pc.parentNode!==hold){ hold.appendChild(pc); bd.parentNode.insertBefore(hold,bd); } } else if(pc.parentNode===hold){ home.insertBefore(pc,next); if(hold.parentNode) hold.parentNode.removeChild(hold); } }
+  place(); window.addEventListener('resize',place); })();
+// v43: בטלפון הסרגל העליון יוצא מהחלק התחתון אל הדף עצמו. באייפון, סרגל קבוע בתוך אזור נגלל לא מוצג
+(function(){ var hd=document.querySelector('.panel-head'), pn=document.querySelector('.panel'); if(!hd||!pn) return; var grab=document.getElementById('grabBtn');
+  function place(){ if(isPhone()){ if(hd.parentNode!==document.body) document.body.appendChild(hd); } else if(hd.parentNode!==pn){ pn.insertBefore(hd,grab?grab.nextSibling:pn.firstChild); } }
   place(); window.addEventListener('resize',place); })();
 // v41: בטלפון הקרדיט של המפה מתחיל מקופל (כפתור i), כדי שלא יכסה את כפתורי ההגדלה
 if(isPhone()){ map.once('load',function(){ setTimeout(function(){ [].forEach.call(document.querySelectorAll('.maplibregl-ctrl-attrib'),function(a){ a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); }); },300); }); }
@@ -1489,7 +1494,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='42', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='43', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
@@ -1916,7 +1921,7 @@ function setLang(l){
   applyStatic(); drawLayers(); drawA11y(); profileChip(); drawBan();
   if(sb) setAccount(state.user);
   if(state.sel && state.sel.name===EN['נקודה שבחרת'] || state.sel && state.sel.name==='נקודה שבחרת') state.sel.name=t('נקודה שבחרת');
-  try{ map.removeControl(navCtl); map.addControl(navCtl,l==='en'?'bottom-right':'bottom-left'); }catch(e){}
+  try{ map.removeControl(navCtl); map.addControl(navCtl,navPos(l)); }catch(e){}
   if(map.getLayer && map.getLayer('country-names')){
     labelLayers.forEach(function(id){ if(map.getLayer(id)) map.setLayoutProperty(id,'text-field',labelField()); });
     map.setLayoutProperty('country-names','text-field',['get',l==='en'?'en':'n']);
