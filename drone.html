@@ -524,11 +524,14 @@ html[dir=ltr] .coords{text-align:left}
 .grab{display:none}
 @media (max-width:760px){
  html,body{position:fixed;inset:0;overscroll-behavior:none}
- .panel{height:52dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;transition:height .25s ease}
+ .panel{height:52dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;transition:height .3s cubic-bezier(.2,.8,.2,1)}
+ .panel.dragging{transition:none}
+ .panel.inview>.panel-head{display:none}
+ .panel.full{border-radius:16px 16px 0 0}
  .panel>.panel-head,.panel>.foot{flex:none}
- .panel>.body{flex:none;overflow:visible}
+ .panel>.body{flex:1 0 auto;overflow:visible}
  .panel>.foot{position:sticky;bottom:0;z-index:2}
- .grab{display:flex;position:sticky;top:0;z-index:3;flex:none;align-items:center;justify-content:center;gap:8px;width:100%;height:24px;margin-bottom:-6px;padding:0;border:0;background:#fff;border-radius:14px 14px 0 0;touch-action:none;color:var(--mute);font-size:14px;font-weight:700}
+ .grab{display:flex;position:sticky;top:0;z-index:3;flex:none;align-items:center;justify-content:center;gap:8px;width:100%;height:30px;margin-bottom:-4px;cursor:grab;user-select:none;-webkit-user-select:none;padding:0;border:0;background:#fff;border-radius:14px 14px 0 0;touch-action:none;color:var(--mute);font-size:14px;font-weight:700}
  .grab i{display:block;width:44px;height:5px;border-radius:3px;background:#C4C8CE}
  .grab span{display:none}
  .panel.min{height:auto;overflow:hidden}
@@ -783,17 +786,33 @@ map.on('load', function(){
 });
 var introEl=document.getElementById('intro');
 var mapReady=false, eilatDone=false, HINT_DONE=false;
-// v39: בטלפון אפשר להסתיר את החלק התחתון ולראות רק את המפה
+// v40: בטלפון החלק התחתון נגרר עם האצבע: מוסתר, חצי מסך, או כמעט כל המסך
+var SHEET={state:'mid'};
+function isPhone(){ return window.matchMedia('(max-width:760px)').matches; }
 (function(){
   var g=document.getElementById('grabBtn'), pn=document.querySelector('.panel'); if(!g||!pn) return;
-  function setMin(on){ pn.classList.toggle('min',on); g.setAttribute('aria-expanded',on?'false':'true'); g.setAttribute('aria-label',t(on?'הצגת הפרטים':'הסתרת הפרטים')); if(!on) pn.scrollTop=0; }
-  var y0=null, moved=false;
-  g.addEventListener('touchstart',function(e){ y0=e.touches[0].clientY; moved=false; },{passive:true});
-  g.addEventListener('touchmove',function(e){ if(y0!=null&&Math.abs(e.touches[0].clientY-y0)>8) moved=true; },{passive:true});
-  g.addEventListener('touchend',function(e){ if(y0==null) return; var dy=e.changedTouches[0].clientY-y0; y0=null;
-    if(moved&&Math.abs(dy)>25){ e.preventDefault(); setMin(dy>0); } });
-  g.addEventListener('click',function(){ setMin(!pn.classList.contains('min')); });
-  window.addEventListener('resize',function(){ if(!window.matchMedia('(max-width:760px)').matches) setMin(false); });
+  function H(st){ var vh=window.innerHeight; return st==='min'?46:st==='full'?Math.round(vh-64):Math.round(vh*0.52); }
+  function apply(st,keepScroll){ SHEET.state=st; pn.classList.toggle('min',st==='min'); pn.classList.toggle('full',st==='full');
+    if(isPhone()) pn.style.height=H(st)+'px'; else pn.style.height='';
+    g.setAttribute('aria-expanded',st==='min'?'false':'true'); g.setAttribute('aria-label',t(st==='min'?'הצגת הפרטים':'הסתרת הפרטים'));
+    if(st==='min'||!keepScroll) pn.scrollTop=0; }
+  SHEET.set=apply;
+  var y0=null,h0=0,t0=0,lastY=0,lastT=0,v=0,moved=false;
+  g.addEventListener('pointerdown',function(e){ if(!isPhone()) return; y0=lastY=e.clientY; t0=lastT=e.timeStamp; h0=pn.getBoundingClientRect().height; moved=false; v=0; try{ g.setPointerCapture(e.pointerId); }catch(x){} });
+  g.addEventListener('pointermove',function(e){ if(y0==null) return; var dy=e.clientY-y0; if(!moved&&Math.abs(dy)<6) return;
+    if(!moved){ moved=true; pn.classList.add('dragging'); pn.classList.remove('min'); }
+    var dt=e.timeStamp-lastT; if(dt>0) v=(e.clientY-lastY)/dt; lastY=e.clientY; lastT=e.timeStamp;
+    var h=Math.max(46,Math.min(H('full'),h0-dy)); pn.style.height=h+'px'; });
+  function end(e){ if(y0==null) return; y0=null; pn.classList.remove('dragging'); if(!moved) return;
+    var h=pn.getBoundingClientRect().height, order=['min','mid','full'], st;
+    if(Math.abs(v)>0.45){ var i=order.indexOf(SHEET.state); var cur=order.reduce(function(a,b){ return Math.abs(H(b)-h)<Math.abs(H(a)-h)?b:a; });
+      var ci=order.indexOf(cur); st = v<0 ? order[Math.min(2, h>H(cur)?ci+1:ci)] : order[Math.max(0, h<H(cur)?ci-1:ci)]; }
+    else st=order.reduce(function(a,b){ return Math.abs(H(b)-h)<Math.abs(H(a)-h)?b:a; });
+    apply(st,true); g.dataset.dragged='1'; setTimeout(function(){ delete g.dataset.dragged; },350); }
+  g.addEventListener('pointerup',end); g.addEventListener('pointercancel',end);
+  g.addEventListener('click',function(){ if(g.dataset.dragged) return; apply(SHEET.state==='min'?'mid':'min'); });
+  window.addEventListener('resize',function(){ if(!isPhone()){ pn.classList.remove('min','full'); pn.style.height=''; } else apply(SHEET.state,true); });
+  if(isPhone()) apply('mid');
 })();
 // v39: בטלפון בלי סיבוב והטיה של המפה בשתי אצבעות, כדי שהזזה והגדלה יהיו יציבות
 if(window.matchMedia('(max-width:760px)').matches){ try{ map.touchZoomRotate.disableRotation(); map.touchPitch.disable(); }catch(e){} }
@@ -1016,7 +1035,7 @@ function select(p, name){
   marker=new maplibregl.Marker({color:'#1B66C9'}).setLngLat(p).addTo(map);
   state.sel={p:p,name:name||t('נקודה שבחרת'),zones:zonesAt(p)};
   state.wx=null; if(state.view!=='place'){ state.hist.push(state.view); state.view='place'; } render();
-  if(window.matchMedia&&window.matchMedia('(max-width:760px)').matches){ var bd=document.getElementById('body'), pc=bd&&bd.querySelector('.sec.place'); if(pc) bd.scrollTop=Math.max(0,pc.offsetTop-bd.offsetTop-6); }
+  if(isPhone()){ document.querySelector('.panel').scrollTop=0; }
   var top=state.sel.zones.slice().sort(function(a,b){ return zoneInfo(b).rank-zoneInfo(a).rank; })[0];
   if(map.getLayer('z-sel')) map.setFilter('z-sel', top&&top.properties.c ? ['==',['get','c'],top.properties.c] : ['==',['get','c'],'__none__']);
   // מחוץ לגבול הארץ (לפי מפת המדינה) בודקים באיזו מדינה הנקודה. בים אין מדינה, ולכן הים נשאר נתמך
@@ -1223,6 +1242,7 @@ function trioCard(o){
 }
 function render(){
   var b=document.getElementById('body'); b.replaceChildren();
+  document.querySelector('.panel').classList.toggle('inview',state.view!=='home');
   var BACK=LANG==='en'?'←':'→';
   if(state.view!=='home'){
     b.appendChild(el('div',{class:'backbar'},[el('button',{class:'back',type:'button',onclick:back},[el('span',{'aria-hidden':'true',text:BACK}),t('חזרה')])]));
@@ -1250,11 +1270,18 @@ function render(){
   }
   var s=state.sel, o=overall(), R=rules();
   var topZ=s.zones.map(zoneInfo).sort(function(a,b){return b.rank-a.rank;})[0];
+  if(isPhone()){
+    // בטלפון: קודם שם המקום והתשובה, ואחריהם בחירת היום והשעה
+    b.appendChild(el('div',{class:'sec place'},[el('div',{class:'phead'},[el('h1',{},[el('span',{'aria-hidden':'true',class:'pinem',text:'📍'}),s.name])])]));
+    b.appendChild(trioCard(o));
+    b.appendChild(el('div',{class:'sec place'},[whenBlock()]));
+  } else {
   b.appendChild(el('div',{class:'sec place'},[
     el('div',{class:'phead'},[el('h1',{},[el('span',{'aria-hidden':'true',class:'pinem',text:'📍'}),s.name])]),
     whenBlock()
   ]));
   b.appendChild(trioCard(o));
+  }
   var bc=bestCard(o); if(bc) b.appendChild(bc);
   b.appendChild(el('div',{class:'sec facts-sec'},[
     el('div',{class:'facts'},[
@@ -1398,7 +1425,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='39', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='40', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
