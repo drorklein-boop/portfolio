@@ -623,6 +623,9 @@ html[dir=ltr] .coords{text-align:left}
 .hdact{display:flex;align-items:center;gap:10px}
 .hdact .btn.primary{height:36px;padding:0 18px;font-weight:700}
 .overlay .dialog>.sec.row.nostick{position:static!important;box-shadow:none!important}
+
+.phead.hasb{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+.pback{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid #d7dce3;background:#fff;color:#1d5fd0;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1363,7 +1366,8 @@ function render(){
   setTimeout(grabText,0);
   var BACK=LANG==='en'?'←':'→';
   if(state.view!=='home'){
-    b.appendChild(el('div',{class:'backbar'},[el('button',{class:'back',type:'button',onclick:back},[el('span',{'aria-hidden':'true',text:BACK}),t('חזרה')])]));
+    // v50: בטלפון, במסך של מקום, כפתור החזרה נמצא בכרטיס של שם המקום ולא תופס שורה משלו
+    if(!(isPhone()&&state.view==='place')) b.appendChild(el('div',{class:'backbar'},[el('button',{class:'back',type:'button',onclick:back},[el('span',{'aria-hidden':'true',text:BACK}),t('חזרה')])]));
   }
   drawShootMarkers();
   if(state.view==='shoots'){ b.appendChild(shootsSection()); fitShoots(); return; }
@@ -1381,7 +1385,7 @@ function render(){
     return;
   }
   if(state.sel.foreign){
-    b.appendChild(el('div',{class:'sec place'},[el('div',{class:'phead'},[el('h1',{},[el('span',{'aria-hidden':'true',class:'pinem',text:'📍'}),state.sel.name])])]));
+    b.appendChild(el('div',{class:'sec place'},[el('div',{class:'phead'+(isPhone()?' hasb':'')},[el('h1',{},[el('span',{'aria-hidden':'true',class:'pinem',text:'📍'}),state.sel.name]),isPhone()?el('button',{class:'pback',type:'button','aria-label':t('חזרה'),title:t('חזרה'),onclick:back},[el('span',{'aria-hidden':'true',text:BACK})]):null])]));
     b.appendChild(el('div',{class:'sec foreign'},[el('span',{class:'fg-em','aria-hidden':'true',text:'🌍'}),el('h2',{text:t('לא נתמך במדינה הזאת')}),
       el('p',{text:t('האתר בודק רק מקומות בישראל. בחרו נקודה בתוך ישראל במפה.')})]));
     return;
@@ -1390,7 +1394,7 @@ function render(){
   var topZ=s.zones.map(zoneInfo).sort(function(a,b){return b.rank-a.rank;})[0];
   if(isPhone()){
     // בטלפון: קודם שם המקום והתשובה, ואחריהם בחירת היום והשעה
-    b.appendChild(el('div',{class:'sec place'},[el('div',{class:'phead'},[el('h1',{},[el('span',{'aria-hidden':'true',class:'pinem',text:'📍'}),s.name])])]));
+    b.appendChild(el('div',{class:'sec place'},[el('div',{class:'phead hasb'},[el('h1',{},[el('span',{'aria-hidden':'true',class:'pinem',text:'📍'}),s.name]),el('button',{class:'pback',type:'button','aria-label':t('חזרה'),title:t('חזרה'),onclick:back},[el('span',{'aria-hidden':'true',text:BACK})])])]));
     b.appendChild(trioCard(o));
     b.appendChild(el('div',{class:'sec place'},[whenBlock()]));
   } else {
@@ -1543,7 +1547,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='49', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='50', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
