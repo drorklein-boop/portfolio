@@ -1097,8 +1097,9 @@ function expandAbbr(q){ var x=q.replace(/[״”“]/g,'"').replace(/[׳’]/g,"'
 function nomi(q){ return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language='+LANG+'&countrycodes=il,ps&q='+encodeURIComponent(q)).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }
 // v49: שמות מקומות נקיים: בלי מיקוד, נפה, מחוז, מספר כביש או כתב שלא מתאים לשפה
 function cleanParts(parts){ var out=[]; parts.forEach(function(x){ x=String(x||'').trim(); if(!x) return; if(/^[\d*\s\-]+$/.test(x)) return; if(/^(נפת|מחוז)\s/.test(x)) return; if(/^(ישראל|Israel)$/i.test(x)) return; if(/(Subdistrict|District)$/i.test(x)) return; if(LANG==='he'&&/[\u0600-\u06FF]/.test(x)) return; if(out.indexOf(x)<0) out.push(x); }); return out; }
-function niceDisplay(d){ var p=cleanParts(String(d||'').split(',')); return p.slice(0,2).join(', ')||String(d||''); }
-function niceAddr(a,disp){ var road=a.road, city=a.city||a.town||a.village||a.suburb||a.hamlet||a.municipality; var p=cleanParts([road,city]); return p.join(', ')||niceDisplay(disp); }
+function niceDisplay(d){ var p=cleanParts(String(d||'').split(',')); return p.slice(0,2).join(', ')||cleanName(String(d||'').split(',')[0])||t('נקודה שבחרתם'); }
+function cleanName(x){ x=String(x||'').trim(); return (!x||/^[\d*\s\-]+$/.test(x)||(LANG==='he'&&/[\u0600-\u06FF]/.test(x)))?'':x; }
+function niceAddr(a,disp,nm){ var road=a.road, city=a.city||a.town||a.village||a.suburb||a.hamlet||a.municipality; var p=cleanParts([road,city]); if(p.length) return p.join(', '); var n=cleanName(nm)||cleanName(a.aeroway)||cleanName(a.amenity)||cleanName(a.tourism)||cleanName(a.natural); if(n) return n; var d=cleanParts(String(disp||'').split(',')); return d.slice(0,2).join(', ')||t('נקודה שבחרתם'); }
 function placeName(p){ return LANG==='en'&&p[1]?p[1]:p[0]; }
 function showResults(list,note,local){
   var box=document.getElementById('results'); box.replaceChildren(); box.hidden=false;
@@ -1143,7 +1144,7 @@ function select(p, name){
     fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language='+LANG+'&lat='+p[1]+'&lon='+p[0])
       .then(function(r){ return r.ok?r.json():null; })
       .then(function(j){ if(j && j.display_name && state.sel && state.sel.p===p){ var a=j.address||{};
-        if(!name) state.sel.name=niceAddr(a,j.display_name);
+        if(!name) state.sel.name=niceAddr(a,j.display_name,j.name);
         if(outside && a.country_code && !/^(il|ps)$/.test(a.country_code)){ state.sel.foreign=a.country||a.country_code; state.sel.name=name||a.country||state.sel.name; }
         render(); } })
       .catch(function(){});
@@ -1986,7 +1987,7 @@ function setLang(l){
   applyStatic(); drawLayers(); drawA11y(); profileChip(); drawBan();
   if(sb) setAccount(state.user);
   if(state.sel && state.sel.name===EN['נקודה שבחרתם'] || state.sel && state.sel.name==='נקודה שבחרתם') state.sel.name=t('נקודה שבחרתם');
-  if(state.sel && !state.sel.foreign){ (function(sel){ fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language='+LANG+'&lat='+sel.p[1]+'&lon='+sel.p[0]).then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(j&&state.sel===sel){ sel.name=niceAddr(j.address||{},j.display_name); render(); } }).catch(function(){}); })(state.sel); }
+  if(state.sel && !state.sel.foreign){ (function(sel){ fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language='+LANG+'&lat='+sel.p[1]+'&lon='+sel.p[0]).then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(j&&state.sel===sel){ sel.name=niceAddr(j.address||{},j.display_name,j.name); render(); } }).catch(function(){}); })(state.sel); }
   try{ map.removeControl(navCtl); map.addControl(navCtl,navPos(l)); }catch(e){}
   if(map.getLayer && map.getLayer('country-names')){
     labelLayers.forEach(function(id){ if(map.getLayer(id)) map.setLayoutProperty(id,'text-field',labelField()); });
