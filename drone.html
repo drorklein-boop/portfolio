@@ -626,6 +626,36 @@ html[dir=ltr] .coords{text-align:left}
 
 .phead.hasb{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
 .pback{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid #d7dce3;background:#fff;color:#1d5fd0;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+
+/* v51: בטלפון עיצוב שקט יותר לתשובה ולבחירת הזמן */
+@media (max-width:760px){
+ .pans{padding:14px!important}
+ .pans .pname{padding-bottom:2px}
+ .pans .pname .pback{width:34px;height:34px;font-size:17px}
+ .whysec .whyl{margin-top:0}
+ .pans .pname h1{font-size:20px;line-height:1.25}
+ .pans .verdict.pv{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;column-gap:10px;row-gap:2px;background:none!important;padding:4px 0 10px!important;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0}
+ .panel .pans .verdict.pv .badge{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;font-size:22px!important;font-weight:800;gap:6px}
+ .pans .verdict.pv .badge .emo{font-size:22px}
+ .pans.v-ok .verdict.pv .badge{color:#1E7B45}.pans.v-meh .verdict.pv .badge{color:#8A6100}.pans.v-no .verdict.pv .badge{color:#B8322A}
+ .pans .pwhen{font-size:14px;color:var(--mute);font-weight:600}
+ .pans .moods.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+ .pans .mood{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:start;border-radius:12px;padding:8px 10px;box-shadow:none}
+ .pans .mood .face{grid-row:1/3;width:44px;height:44px;animation:none}
+ .pans .mood .mlab{margin:0;font-size:13px;align-self:end}
+ .pans .mood .mtxt{font-size:12.5px;align-self:start}
+ .pans .mood .mcat{top:4px;inset-inline-start:auto;inset-inline-end:6px;font-size:15px}
+ .pans .mood .face svg{filter:none}
+ .pans .pgps{margin-top:8px;font-size:13px;color:var(--mute);font-weight:600}
+ .pans .pgps.hi{color:#B25A00}
+ .pans .whyl{background:#fafafa;border-color:var(--line)}
+ .when.compact{border-top:0;padding-top:0;gap:8px}
+ .when.compact .when-q{display:none}
+ .when.compact .wchip{min-height:46px;border-radius:12px;background:#fff;box-shadow:none;transform:none}
+ .when.compact .wchip.on{background:#fff;box-shadow:none;border-color:#1B66C9;border-width:2px}
+ .when.compact .wchip b{font-size:15px}
+ .when.compact .whlab{margin:2px 2px 0}
+}
 </style>
 </head>
 <body>
@@ -1319,7 +1349,7 @@ function whenBlock(){
   for(var i=0;i<=23;i++){ (function(i){ var y=(state.wx&&typeof state.wx==='object')?hourInfo(i):{lvl:'na'}; var c={ok:'#3DBE6A',warn:'#F2B33D',no:'#EB5A4C',na:'#D3D8DF'}[y.lvl];
     hrs.appendChild(el('button',{type:'button','aria-pressed':String(i===state.hour),'aria-label':t('שעה {h}',{h:i}),onclick:function(){ state.hour=i; state.hourSet=true; render(); }},[el('i',{style:'background:'+c}),el('span',{text:z2(i)})])); })(i); }
   requestAnimationFrame(function(){ var on=hrs.querySelector('[aria-pressed=true]'); if(!on||!hrs.isConnected) return; var a=on.getBoundingClientRect(), c=hrs.getBoundingClientRect(); hrs.scrollLeft+= (a.left+a.width/2)-(c.left+c.width/2); });
-  return el('div',{class:'when'},[
+  return el('div',{class:'when'+(isPhone()?' compact':'')},[
     el('div',{class:'when-q'},[el('span',{class:'when-ic','aria-hidden':'true',text:'🗓️'}),el('b',{text:t('מתי טסים?')})]),
     el('div',{class:'wchips'},[chip(cap(t('היום')),short(td),cur===td,function(){ setDay(td); }),chip(cap(t('מחר')),short(tm),cur===tm,function(){ setDay(tm); }),otherBtn]),
     el('div',{class:'whlab'},[el('span',{'aria-hidden':'true',text:'🕒'}),el('b',{text:t('שעות')}),el('small',{text:t('נבחרה {h}',{h:z2(state.hour)+':00'})})]),
@@ -1353,6 +1383,19 @@ function trioCard(o){
   why.forEach(function(x){ reasons.push((/^(לילה|Night)/.test(x)?'🌙 ':'🌤️ ')+x); });
   if(state.wx==='error') reasons.push('🌤️ '+t('אין תחזית לזמן הזה'));
   if(g.lvl==='high') reasons.push('📡 '+t('שיבושי GPS: סיכון גבוה'));
+  var whyBox=reasons.length?el('div',{class:'whyl'},[el('b',{text:/b-ok/.test(o.cls)?t('שימו לב:'):t('למה:')}),el('ul',{},reasons.map(function(x){return el('li',{text:x});}))]):null;
+  // v51: בטלפון: התשובה בראש הכרטיס, שני סמיילים (המקום ומזג האוויר), ושורת GPS קטנה
+  if(isPhone()){
+    var dd0=dayInput.value, dl; try{ dl=new Date(dd0+'T12:00').toLocaleDateString(LANG==='en'?'en-GB':'he-IL',{weekday:'long',day:'numeric',month:'numeric'}); }catch(e){ dl=dd0; }
+    var BK=LANG==='en'?'←':'→';
+    var card=el('div',{class:'sec trio pans v-'+moodOf(o.cls)},[
+      el('div',{class:'phead hasb pname'},[el('h1',{},[el('span',{'aria-hidden':'true',class:'pinem',text:'📍'}),s.name]),el('button',{class:'pback',type:'button','aria-label':t('חזרה'),title:t('חזרה'),onclick:back},[el('span',{'aria-hidden':'true',text:BK})])]),
+      el('div',{class:'verdict pv'},[badge(o.cls,o.t),el('span',{class:'pwhen',text:dl+' · '+String(state.hour).padStart(2,'0')+':00'})]),
+      el('div',{class:'moods two'},[tile('📍',t('המקום'),pl,0),tile('🌤️',t('מזג אוויר'),wv,1)]),
+      el('div',{class:'pgps'+(g.lvl==='high'?' hi':'')},[el('span',{'aria-hidden':'true',text:'📡 '}),t('GPS')+': '+gp.t])
+    ]);
+    card._why=whyBox; return card;
+  }
   return el('div',{class:'sec trio'},[
     el('div',{class:'moods'},[tile('📍',t('המקום'),pl,0),tile('🌤️',t('מזג אוויר'),wv,1),tile('📡',t('GPS'),gp,2)]),
     el('div',{class:'verdict v-'+moodOf(o.cls)},[el('span',{class:'vk',text:t('השורה התחתונה')}),badge(o.cls,o.t)]),
@@ -1394,9 +1437,9 @@ function render(){
   var topZ=s.zones.map(zoneInfo).sort(function(a,b){return b.rank-a.rank;})[0];
   if(isPhone()){
     // בטלפון: קודם שם המקום והתשובה, ואחריהם בחירת היום והשעה
-    b.appendChild(el('div',{class:'sec place'},[el('div',{class:'phead hasb'},[el('h1',{},[el('span',{'aria-hidden':'true',class:'pinem',text:'📍'}),s.name]),el('button',{class:'pback',type:'button','aria-label':t('חזרה'),title:t('חזרה'),onclick:back},[el('span',{'aria-hidden':'true',text:BACK})])])]));
-    b.appendChild(trioCard(o));
+    var tc=trioCard(o); b.appendChild(tc);
     b.appendChild(el('div',{class:'sec place'},[whenBlock()]));
+    if(tc._why) b.appendChild(el('div',{class:'sec whysec'},[tc._why]));
   } else {
   b.appendChild(el('div',{class:'sec place'},[
     el('div',{class:'phead'},[el('h1',{},[el('span',{'aria-hidden':'true',class:'pinem',text:'📍'}),s.name])]),
@@ -1547,7 +1590,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='50', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='51', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
