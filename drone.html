@@ -702,6 +702,16 @@ html[dir=ltr] .coords{text-align:left}
  .pans .when.compact .whlab{margin:0 2px;font-size:13px}
  .pans .when.compact .whlab b{font-size:13px}
 }
+
+/* v55: שם המקום גדול יותר, וכפתור יום צילום קבוע בתחתית */
+@media (max-width:760px){
+ .panel .pans .pname h1{font-size:21px}
+ .shootold{display:none}
+ .shootbar{position:sticky;bottom:var(--footh,34px);z-index:2;flex:none;padding:8px 12px;background:#F3F4F6;border-top:1px solid var(--line)}
+ .shootbar .btn{width:100%;height:46px;font-size:16px;font-weight:700;border-radius:12px}
+ .panel:not(.inview) .shootbar{display:none}
+}
+@media (min-width:761px){ .shootbar{display:none} }
 </style>
 </head>
 <body>
@@ -958,7 +968,8 @@ function isPhone(){ return window.matchMedia('(max-width:760px)').matches; }
   function H(st){ var vh=window.innerHeight, full=Math.round(vh-68); return st==='min'?46:st==='full'?full:Math.min(full,Math.max(Math.round(vh*0.52),SHEET.need||0)); }
   // v54: בגובה האמצעי החלון נפתח בדיוק עד סוף הכרטיס הראשי, כדי שלא יהיה חצוי
   SHEET.fit=function(){ if(!isPhone()) return; var tg=document.querySelector(state.view==='place'?'#body .pans':'#body .sec.cta'); if(!tg){ SHEET.need=0; return; }
-    var ft=pn.querySelector('.foot'), fh=ft?ft.getBoundingClientRect().height:0;
+    var ft0=pn.querySelector('.foot'); if(ft0) document.documentElement.style.setProperty('--footh',ft0.getBoundingClientRect().height+'px');
+    var ft=pn.querySelector('.foot'), fh=ft?ft.getBoundingClientRect().height:0, sbx=pn.querySelector('.shootbar'); if(sbx&&state.view==='place') fh+=sbx.getBoundingClientRect().height;
     SHEET.need=Math.ceil(tg.getBoundingClientRect().bottom-pn.getBoundingClientRect().top+pn.scrollTop+fh+12);
     if(SHEET.state==='mid') apply('mid',true); };
   function setVar(h){ document.documentElement.style.setProperty('--sheet',h+'px'); }
@@ -1386,7 +1397,9 @@ function whenBlock(){
   var td=todayISO(), tm=addDays(td,1), cur=dayInput.value, other=(cur!==td&&cur!==tm);
   function setDay(d){ if(d===dayInput.value) return; dayInput.value=d; loadConditions(); }
   var pick=el('input',{type:'date',class:'whenpick','aria-label':t('בחירת תאריך'),tabindex:'-1'}); pick.value=cur; pick.min=td;
-  pick.addEventListener('change',function(){ if(pick.value) setDay(pick.value); });
+  // v55: כפתור 'איפוס' ביומן של הטלפון מרוקן את השדה, ואז חוזרים להיום
+  function onPick(){ setDay(pick.value&&pick.value>=td?pick.value:td); }
+  pick.addEventListener('change',onPick); pick.addEventListener('input',onPick);
   function chip(label,sub,on,fn,extra){ return el('button',{type:'button',class:'wchip'+(on?' on':'')+(extra||''),'aria-pressed':String(on),onclick:fn},[el('b',{text:label}),sub?el('small',{text:sub}):null]); }
   function short(d){ try{ return new Date(d+'T12:00').toLocaleDateString(LANG==='en'?'en-GB':'he-IL',{weekday:'short',day:'numeric',month:'numeric'}); }catch(e){ return d; } }
   var otherBtn;
@@ -1460,6 +1473,7 @@ function grabText(){ var gs=document.querySelector('#grabBtn span'); if(!gs) ret
 function render(){
   var b=document.getElementById('body'); b.replaceChildren();
   document.querySelector('.panel').classList.toggle('inview',state.view!=='home');
+  var osb=document.querySelector('.shootbar'); if(osb) osb.remove();
   setTimeout(grabText,0);
   var BACK=LANG==='en'?'←':'→';
   if(state.view!=='home'){
@@ -1559,7 +1573,9 @@ function render(){
   if(infos.some(function(z){return z.kind===KINDS.n;})) links.push(el('a',{href:'https://www.parks.org.il/new/tisa/',target:'_blank',rel:'noopener',text:t('בקשת אישור טיסה מרשות הטבע והגנים')}));
   b.appendChild(el('div',{class:'sec tint-steps'},[el('h2',{text:t('מה עושים כדי לטוס כאן')}),el('ol',{class:'steps'},steps.map(function(x){ return el('li',{text:x}); }))].concat(links)));
 
-  b.appendChild(el('div',{class:'sec'},[el('button',{class:'btn primary',type:'button',style:'height:44px',text:t('להפוך ליום צילום'),onclick:function(){ openShoot(newShoot()); }})]));
+  b.appendChild(el('div',{class:'sec'+(isPhone()?' shootold':'')},[el('button',{class:'btn primary',type:'button',style:'height:44px',text:t('להפוך ליום צילום'),onclick:function(){ openShoot(newShoot()); }})]));
+  // v55: בטלפון הכפתור קבוע בתחתית החלון, מעל הקישורים
+  if(isPhone()){ var sb=el('div',{class:'shootbar'},[el('button',{class:'btn primary',type:'button',onclick:function(){ openShoot(newShoot()); }},[el('span',{'aria-hidden':'true',text:'📅 '}),t('להפוך ליום צילום')])]); var ft=document.querySelector('.panel>.foot'); if(ft) ft.parentNode.insertBefore(sb,ft); else b.appendChild(sb); }
 }
 function dayLabel(){ try{ var d=new Date(dayInput.value+'T12:00'); return d.toLocaleDateString(LANG==='en'?'en-GB':'he-IL',{weekday:'long',day:'numeric',month:'long'}); }catch(e){ return dayInput.value; } }
 function profileChip(){ var c=document.getElementById('profBtn'); c.replaceChildren(document.createTextNode(t('אני מטיס: ')+(state.profile?rules().label:t('עוד לא בחרתם'))+' '),el('b',{text:t('שינוי')})); }
@@ -1643,7 +1659,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='54', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='55', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
