@@ -679,6 +679,29 @@ html[dir=ltr] .coords{text-align:left}
  .pans .when.compact{margin-top:10px}
  .pans .when.compact .whlab small{margin-inline-start:auto;font-weight:700;color:var(--ink,#1a1a1a);font-size:14px}
 }
+
+/* v53: הכול במסך אחד, התשובה גדולה ובאמצע עם צבע */
+@media (max-width:760px){
+ .pans{padding:10px 12px!important}
+ .pans .pname{padding-bottom:6px;margin-bottom:0}
+ .pans .pname h1{font-size:16px}
+ .pans .pname .pback{width:30px;height:30px;font-size:15px}
+ .pans .prow{grid-template-columns:70px 1fr 70px;align-items:center;padding:8px 0 10px;border-bottom:1px solid var(--line)}
+ .pans .pmid{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+ .pans .prow .verdict.pv{margin:0;align-self:stretch}
+ .panel .pans .verdict.pv .badge{display:flex;width:100%;height:auto;white-space:normal;text-align:center;line-height:1.15;padding:12px 8px!important;border-radius:14px;font-size:23px!important;font-weight:800}
+ .pans .prow .verdict.pv{height:auto;min-height:0}
+ .panel .pans.v-ok .verdict.pv .badge{background:#E3F5E9!important;color:#17693A}
+ .panel .pans.v-meh .verdict.pv .badge{background:#FFF1C9!important;color:#7A5500}
+ .panel .pans.v-no .verdict.pv .badge{background:#FDE2DF!important;color:#A82A22}
+ .pans .pgps{margin:0;padding:0;border:0;font-size:12px}
+ .pans .pfwrap,.pans .pfwrap .face{width:46px;height:46px}
+ .pans .pfem{font-size:15px;top:-4px;inset-inline-end:-6px}
+ .pans .pftx{font-size:11px}
+ .pans .when.compact{margin-top:8px;gap:6px}
+ .pans .when.compact .whlab{margin:0 2px;font-size:13px}
+ .pans .when.compact .whlab b{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -1415,8 +1438,7 @@ function trioCard(o){
     function pf(em,v,lab){ return el('div',{class:'pface m-'+v.m,role:'group','aria-label':lab+': '+v.t,title:lab+': '+v.t},[el('div',{class:'pfwrap'},[el('div',{class:'face',html:faceSvg(v.m)}),el('span',{class:'pfem','aria-hidden':'true',text:em})]),el('span',{class:'pftx','aria-hidden':'true',text:cap(v.t)})]); }
     var card=el('div',{class:'sec trio pans v-'+moodOf(o.cls)},[
       el('div',{class:'phead hasb pname'},[el('h1',{},[el('span',{'aria-hidden':'true',class:'pinem',text:'📍'}),s.name]),el('button',{class:'pback',type:'button','aria-label':t('חזרה'),title:t('חזרה'),onclick:back},[el('span',{'aria-hidden':'true',text:BK})])]),
-      el('div',{class:'prow'},[pf('📍',pl,t('המקום')),el('div',{class:'verdict pv'},[badge(o.cls,o.t)]),pf('🌤️',wv,t('מזג אוויר'))]),
-      el('div',{class:'pgps'+(g.lvl==='high'?' hi':'')},[el('span',{'aria-hidden':'true',text:'📡 '}),t('GPS')+': '+gp.t]),
+      el('div',{class:'prow'},[pf('📍',pl,t('המקום')),el('div',{class:'pmid'},[el('div',{class:'verdict pv'},[badge(o.cls,o.t)]),el('div',{class:'pgps'+(g.lvl==='high'?' hi':'')},[el('span',{'aria-hidden':'true',text:'📡 '}),t('GPS')+': '+gp.t])]),pf('🌤️',wv,t('מזג אוויר'))]),
       whenBlock()
     ]);
     card._why=whyBox; return card;
@@ -1614,7 +1636,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='52', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='53', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
