@@ -755,6 +755,21 @@ html[dir=ltr] .coords{text-align:left}
  .sec.cta .cta-go{font-size:16.5px}.sec.cta .cta-alt{font-size:15px}
  .grab{padding-top:6px!important;padding-bottom:6px!important}
 }
+
+/* v57: מסך נחיתת חירום */
+#failScreen{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(180deg,#1E3656 0%,#46668C 45%,#C98E78 72%,#F0B27C 100%);color:#fff;font-family:Assistant,Arial,sans-serif;text-align:center;animation:fsIn .5s ease}
+#failScreen .fs-in{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:340px;width:100%}
+#failScreen .fs-drone{animation:fsLand 1.6s cubic-bezier(.3,.7,.4,1) both}
+#failScreen .fs-pad{width:130px;height:4px;border-radius:4px;background:rgba(255,255,255,.45);margin:-8px 0 14px}
+#failScreen h2{margin:0;font-size:30px;font-weight:800;color:#fff}
+#failScreen p{margin:0 0 8px;font-size:16.5px;line-height:1.5;opacity:.95}
+#failScreen .fs-go{width:100%;height:52px;border:0;border-radius:14px;background:#fff;color:#1E3656;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+#failScreen .fs-wa{width:100%;height:50px;border-radius:14px;border:1.5px solid rgba(255,255,255,.85);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16.5px;font-weight:700;text-decoration:none}
+#failScreen .fs-go:focus-visible,#failScreen .fs-wa:focus-visible{outline:3px solid #FFD58A;outline-offset:3px}
+#failScreen small{opacity:.75;font-size:12.5px}
+@keyframes fsIn{from{opacity:0}to{opacity:1}}
+@keyframes fsLand{0%{transform:translateY(-120px) rotate(-8deg)}70%{transform:translateY(6px) rotate(10deg)}100%{transform:translateY(0) rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){#failScreen,#failScreen .fs-drone{animation:none}#failScreen .fs-drone{transform:rotate(12deg)}}
 </style>
 </head>
 <body>
@@ -809,6 +824,38 @@ html[dir=ltr] .coords{text-align:left}
 <div id="dlg"></div>
 <div hidden><input class="date" id="day" type="date" aria-label="יום הטיסה" data-ta="יום הטיסה"></div>
 
+<script>
+// v57: מסך "נחיתת חירום" כשהאתר לא נטען או שאין אינטרנט. סקריפט עצמאי, כדי שיעבוד גם אם שאר האתר נכשל
+(function(){
+  var shown=null, T0=Date.now();
+  function lang(){ try{ var s=localStorage.getItem('flightcheck.lang'); if(s) return s==='en'?'en':'he';
+    var ls=(navigator.languages||[navigator.language||'']).join(',').toLowerCase(), tz=''; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){}
+    return (!/(^|,)(he|iw)/.test(ls)&&!/^Asia\/(Jerusalem|Tel_Aviv)$/.test(tz))?'en':'he'; }catch(e){ return 'he'; } }
+  var TX={he:{h:'נחיתת חירום',off:'אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב.',fail:'האתר לא הצליח להיטען הפעם.',go:'להמריא שוב',wa:'לספר לנו בוואטסאפ',code:'קוד',
+      msg:'היי, האתר "מותר לטוס?" לא נטען אצלי.',kinds:{offline:'אין אינטרנט',map:'המפה לא נטענה',slow:'טעינה ארוכה מדי',error:'שגיאה בטעינה'}},
+    en:{h:'Emergency landing',off:'No internet connection. Check your connection and try again.',fail:'The site could not load this time.',go:'Take off again',wa:'Tell us on WhatsApp',code:'Code',
+      msg:'Hi, the "Can I fly?" site did not load for me.',kinds:{offline:'No internet',map:'Map did not load',slow:'Loading took too long',error:'Loading error'}}};
+  window.__failShow=function(kind){
+    if(window.__booted&&kind!=='offline') return; if(shown) return; shown=kind;
+    var L=lang(), X=TX[L], why=kind==='offline'?X.off:X.fail;
+    var d=document.createElement('div'); d.id='failScreen'; d.setAttribute('role','alertdialog'); d.setAttribute('aria-labelledby','failH'); d.dir=L==='en'?'ltr':'rtl'; d.lang=L;
+    var wa='https://wa.me/'+['972','504','404','313'].join('')+'?text='+encodeURIComponent(X.msg+'\n'+X.code+': '+X.kinds[kind]+' · '+Math.round((Date.now()-T0)/1000)+'s\n'+navigator.userAgent.slice(0,120));
+    d.innerHTML='<div class="fs-in"><div class="fs-drone" aria-hidden="true"><svg viewBox="0 0 32 32" width="84" height="84" fill="#fff"><rect x="11" y="13" width="10" height="6" rx="3"/><path d="M12 15 L6 9 M20 15 L26 9 M12 17 L6 23 M20 17 L26 23" stroke="#fff" stroke-width="2" fill="none"/><ellipse cx="6" cy="9" rx="5" ry="1.6"/><ellipse cx="26" cy="9" rx="5" ry="1.6"/><ellipse cx="6" cy="23" rx="5" ry="1.6"/><ellipse cx="26" cy="23" rx="5" ry="1.6"/></svg></div><div class="fs-pad" aria-hidden="true"></div>'+
+      '<h2 id="failH">'+X.h+'</h2><p>'+why+'</p><button type="button" class="fs-go">'+X.go+'</button><a class="fs-wa" target="_blank" rel="noopener" href="'+wa+'">'+X.wa+'</a><small>'+X.code+': '+X.kinds[kind]+'</small></div>';
+    d.querySelector('.fs-go').onclick=function(){ location.reload(); };
+    (document.body||document.documentElement).appendChild(d);
+    setTimeout(function(){ var b=d.querySelector('.fs-go'); if(b) try{ b.focus(); }catch(e){} },50);
+  };
+  window.__failHide=function(){ var d=document.getElementById('failScreen'); if(d&&shown!=='offline'){ d.remove(); shown=null; } };
+  function check(){ if(!navigator.onLine) window.__failShow('offline'); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',check); else check();
+  // שגיאה בזמן הטעינה (למשל ספריית המפה לא הגיעה)
+  window.addEventListener('error',function(e){ if(!window.__booted && (Date.now()-T0)<20000 && (!e.target||e.target===window)) window.__failShow(navigator.onLine?'error':'offline'); });
+  // אם המפה לא מוכנה אחרי 15 שניות
+  setTimeout(function(){ if(!window.__booted) window.__failShow(navigator.onLine?'slow':'offline'); },15000);
+  window.addEventListener('online',function(){ if(shown==='offline') location.reload(); });
+})();
+</script>
 <script>
 // מצב ארצי: בזמן מלחמה או איסור כללי של רשות התעופה האזרחית משנים כאן ל־true
 var NATIONAL_BAN = { active:false, text:'בגלל המצב הביטחוני רשות התעופה האזרחית אסרה על הטסת רחפנים לפנאי בכל הארץ.', since:'', link:'' };
@@ -968,7 +1015,10 @@ map.addControl(navCtl,navPos(LANG));
 var labelLayers=[];
 function labelField(){ return LANG==='en' ? ['coalesce',['get','name:en'],['get','name:latin'],['get','name']] : ['coalesce',['get','name:he'],['get','name']]; }
 var marker=null;
+map.once('styledata',function(){ window.__booted=true; if(window.__failHide) window.__failHide(); });
+map.on('error',function(e){ if(!window.__booted && e && e.error && /style|Failed to fetch|NetworkError/i.test(String(e.error.message||e.error))) setTimeout(function(){ if(!window.__booted&&window.__failShow) window.__failShow(navigator.onLine?'map':'offline'); },4000); });
 map.on('load', function(){
+  window.__booted=true; if(window.__failHide) window.__failHide();
   var font=['Noto Sans Regular'];
   map.getStyle().layers.forEach(function(l){
     var sl=l['source-layer'];
@@ -1701,7 +1751,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='56', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='57', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
