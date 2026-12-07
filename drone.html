@@ -873,6 +873,7 @@ body:has(#dlg .shootdlg) .langfab,body:has(#dlg .mergedlg) .langfab{display:none
 .wxc .st{font-size:12px;font-weight:600;opacity:.75;margin-top:1px}
 .wxc .big{font-size:52px;font-weight:300;line-height:.95;letter-spacing:-1px;direction:ltr;margin-top:-2px;flex:none}
 .wxc .r2{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:8px;padding-inline-end:34px}
+.wxc.sky-done .r2{padding-inline-end:62px}
 .wxc .cond{font-size:13.5px;font-weight:600;opacity:.92}
 .wxc .hl{font-size:13.5px;font-weight:700;white-space:nowrap}
 .wxc .wxdone{position:absolute;bottom:9px;inset-inline-end:10px;min-width:28px;height:28px;padding:0 8px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font:700 12.5px/1 -apple-system,BlinkMacSystemFont,Assistant,Arial,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -1937,7 +1938,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='67', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='68', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
@@ -2297,6 +2298,20 @@ function refreshShootInfo(sh){
     .then(function(j){ var x=slotInfo(j,hr); var cur=state.shoots.find(function(q){return q.id===sh.id;}); if(!cur) return; cur.snap={hour:hr,w:x.w,g:x.g,r:x.r,verdict:t(x.lvl==='no'?'לא מתאים לטיסה בשעה הזאת':x.lvl==='warn'?'על הגבול':'מתאים לטיסה'),tc:(j.hourly.temperature_2m||[])[hr],cc:(j.hourly.cloud_cover||[])[hr],lvl:x.lvl}; save(); render(); })
     .catch(function(){});
 }
+// v68: ימי צילום ישנים בלי טמפרטורה או רמת טיסה: משלימים פעם אחת (גם לימים שעברו, עד 3 חודשים אחורה)
+var __fillTried={};
+function fillShootWx(sh){
+  if(__fillTried[sh.id]||sh.lat==null||!sh.date) return; var sn=sh.snap||{}; if(sn.tc!=null&&sn.lvl) return;
+  if(sh.date<addDays(todayISO(),-90)||sh.date>addDays(todayISO(),15)) return; __fillTried[sh.id]=1;
+  var hr=parseInt(sh.time,10); if(isNaN(hr)) hr=(sn.hour!=null?sn.hour:9);
+  fetch('https://api.open-meteo.com/v1/forecast?latitude='+sh.lat+'&longitude='+sh.lon+'&hourly=wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_gusts_10m,wind_direction_10m,wind_direction_80m,wind_direction_120m,cloud_cover,visibility,precipitation_probability,temperature_2m&daily=sunrise,sunset&wind_speed_unit=kmh&timezone=Asia%2FJerusalem&start_date='+sh.date+'&end_date='+sh.date)
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){ var cur=state.shoots.find(function(q){return q.id===sh.id;}); if(!cur) return; var x=slotInfo(j,hr), o=cur.snap||{};
+      cur.snap={hour:o.hour!=null?o.hour:hr,w:o.w!=null?o.w:x.w,g:o.g!=null?o.g:x.g,r:o.r!=null?o.r:x.r,verdict:o.verdict||t(x.lvl==='no'?'לא מתאים לטיסה בשעה הזאת':x.lvl==='warn'?'על הגבול':'מתאים לטיסה'),
+        tc:o.tc!=null?o.tc:(j.hourly.temperature_2m||[])[hr],cc:o.cc!=null?o.cc:(j.hourly.cloud_cover||[])[hr],lvl:o.lvl||x.lvl};
+      save(); render(); })
+    .catch(function(){});
+}
 function shootSummary(sh){
   function nice(d){ try{ return new Date(d+'T12:00').toLocaleDateString(LANG==='en'?'en-GB':'he-IL',{weekday:'long',day:'numeric',month:'long'}); }catch(e){ return d; } }
   var st=shStatus(sh);
@@ -2453,14 +2468,15 @@ function shootsSection(){
   [[t('הבאים'),soon],[t('עברו'),past]].forEach(function(grp){ if(!grp[1].length) return; list.appendChild(el('h3',{class:'shgrp',text:grp[0]}));
   grp[1].forEach(function(sh){
     // v67: כרטיס בסגנון אפליקציית מזג האוויר: רקע לפי מזג האוויר בשעת הצילום, עם גשם, עננים או כוכבים שזזים
+    fillShootWx(sh);
     var L=LANG==='en'?'en-GB':'he-IL', st=shStatus(sh), sn=sh.snap||{}, hr=parseInt(sh.time||String(sn.hour||12),10), night=hr<6||hr>=18;
     var sky=sh.done?'done':(sn.r>=50?'rain':(sn.cc>=60?(night?'cloudn':'cloud'):(night?'night':'day')));
     var fx={rain:'<i class="cl"></i><i class="cl b"></i><i class="rn"></i><i class="rn b"></i>',cloud:'<i class="cl"></i><i class="cl b"></i><i class="cl c"></i>',cloudn:'<i class="st2"></i><i class="cl"></i><i class="cl b"></i>',night:'<i class="st2"></i>',day:'<i class="sun"></i><i class="cl c"></i>',done:''}[sky];
-    var cond=sh.done?t('צולם'):t({rain:'גשם',cloud:'מעונן',cloudn:'מעונן',night:'בהיר',day:'שמשי',done:''}[sky]);
+    var wsky=sn.r>=50?'rain':(sn.cc>=60?'cloud':(night?'night':'day')); var cond=sh.done?t('צולם')+(sn.w!=null||sn.cc!=null?' · '+t({rain:'גשם',cloud:'מעונן',night:'בהיר',day:'שמשי'}[wsky]):''):t({rain:'גשם',cloud:'מעונן',cloudn:'מעונן',night:'בהיר',day:'שמשי',done:''}[sky]);
     var V={ok:t('מותר לטוס'),warn:t('בזהירות'),no:t('אסור לטוס')}, vt=sh.done?'':(sn.lvl&&V[sn.lvl]?V[sn.lvl]:'');
     var pd=sh.place?niceDisplay(sh.place):'', nm=sh.name||pd;
     var shared=sh.grp&&state.shoots.some(function(q){ return q.id!==sh.id&&q.grp===sh.grp&&q.date===sh.date; });
-    var line=[lbl(SH_STATUS,st)]; if(sh.approval&&!sh.done&&sh.approval!=='none') line.push(lbl(SH_APPROVAL,sh.approval)); if(sh.client) line.push(sh.client); if(shared) line.push('🔗 '+t('יום משותף'));
+    var line=sh.done?[]:[lbl(SH_STATUS,st)]; if(sh.approval&&!sh.done&&sh.approval!=='none') line.push(lbl(SH_APPROVAL,sh.approval)); if(sh.client) line.push(sh.client); if(shared) line.push('🔗 '+t('יום משותף'));
     var dtx=sh.date?new Date(sh.date+'T12:00').toLocaleDateString(L,{weekday:'long',day:'numeric',month:'numeric'}):t('בלי תאריך');
     var fxEl=el('div',{class:'fx','aria-hidden':'true'}); fxEl.innerHTML=fx;
     list.appendChild(el('div',{class:'wxc sky-'+sky},[
@@ -2468,7 +2484,7 @@ function shootsSection(){
       el('button',{class:'wxopen',type:'button','aria-label':nm+', '+dtx+(sh.time?' '+sh.time:''),onclick:function(){ map.flyTo({center:[sh.lon,sh.lat],zoom:14}); openShoot(JSON.parse(JSON.stringify(sh))); }},[
         el('span',{class:'r1'},[
           el('span',{class:'w1'},[el('span',{class:'nm',text:nm}),el('span',{class:'tm',text:dtx+(sh.time?' · '+sh.time:'')}),el('span',{class:'st',text:line.join(' · ')})]),
-          el('span',{class:'big',text:sn.tc!=null?Math.round(sn.tc)+'°':'–'})]),
+          sn.tc!=null?el('span',{class:'big',text:Math.round(sn.tc)+'°'}):null]),
         el('span',{class:'r2'},[el('span',{class:'cond',text:cond+(vt?' · '+vt:'')}),el('span',{class:'hl',text:sn.w!=null?t('רוח {w}  משבים {g}',{w:Math.round(sn.w),g:Math.round(sn.g||0)}):''})])]),
       el('button',{class:'wxdone',type:'button','aria-pressed':String(!!sh.done),'aria-label':sh.done?t('סיכום'):t('סימון שהיום בוצע'),title:sh.done?t('סיכום'):t('סימון שבוצע'),text:sh.done?t('סיכום'):'✓',onclick:function(){
         var x=state.shoots.find(function(q){return q.id===sh.id;});
