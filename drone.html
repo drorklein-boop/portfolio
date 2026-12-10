@@ -881,7 +881,9 @@ body:has(#dlg .shootdlg) .langfab,body:has(#dlg .mergedlg) .langfab{display:none
 .wxc .big{font-size:52px;font-weight:300;line-height:.95;letter-spacing:-1px;direction:ltr;margin-top:-2px;flex:none}
 .wxc .r2{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:8px;padding-inline-end:34px}
 .wxc.sky-done .r2{padding-inline-end:104px}
-.wxc .wxundo{inset-inline-end:76px;font-size:16px}
+.wxc .wxbtns{position:absolute;bottom:9px;inset-inline-end:10px;display:flex;gap:6px;align-items:center;z-index:2}
+.wxc .wxbtns .wxdone{position:static;flex:none;white-space:nowrap}
+.wxc .wxundo{font-size:16px;padding:0;width:28px}
 .wxc .r2{flex-direction:column;align-items:flex-start;gap:3px}
 .wxc .cond{font-size:13.5px;font-weight:600;opacity:.92}
 .wxc .hl{font-size:13.5px;font-weight:700;white-space:nowrap}
@@ -2052,7 +2054,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='72', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='73', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
@@ -2607,12 +2609,12 @@ function shootsSection(){
           el('span',{class:'w1'},[el('span',{class:'nm',text:nm}),el('span',{class:'tm',text:dtx+(sh.time?t(' בשעה ')+sh.time:'')}),el('span',{class:'st',text:line.join(', ')})]),
           sn.tc!=null?el('span',{class:'big',text:Math.round(sn.tc)+'°'}):null]),
         el('span',{class:'r2'},[el('span',{class:'cond',text:cond+(vt?', '+vt:'')}),el('span',{class:'hl',text:sn.w!=null?t('רוח {w} קמ"ש, בשיא עד {g}',{w:Math.round(sn.w),g:Math.round(sn.g||0)}):''})])]),
+      el('div',{class:'wxbtns'},[sh.done?el('button',{class:'wxdone wxundo',type:'button','aria-label':t('החזרה ליום צילום רגיל'),title:t('החזרה ליום צילום רגיל'),text:'↺',onclick:function(){
+        var x=state.shoots.find(function(q){return q.id===sh.id;}); x.done=false; x.status=(x.prevStatus&&x.prevStatus!=='shot')?x.prevStatus:'plan'; delete x.prevStatus; save(); render(); }}):null,
       el('button',{class:'wxdone',type:'button','aria-pressed':String(!!sh.done),'aria-label':sh.done?t('סיכום'):t('סימון שהיום בוצע'),title:sh.done?t('סיכום'):t('סימון שבוצע'),text:sh.done?t('סיכום'):'✓',onclick:function(){
         var x=state.shoots.find(function(q){return q.id===sh.id;});
         if(x.done){ openSummary(x); return; }
-        x.prevStatus=x.status||'plan'; x.done=true; x.status='shot'; save(); render(); openSummary(x); }}),
-      sh.done?el('button',{class:'wxdone wxundo',type:'button','aria-label':t('החזרה ליום צילום רגיל'),title:t('החזרה ליום צילום רגיל'),text:'↺',onclick:function(){
-        var x=state.shoots.find(function(q){return q.id===sh.id;}); x.done=false; x.status=(x.prevStatus&&x.prevStatus!=='shot')?x.prevStatus:'plan'; delete x.prevStatus; save(); render(); }}):null
+        x.prevStatus=x.status||'plan'; x.done=true; x.status='shot'; save(); render(); openSummary(x); }})])
     ]));
   }); });
   sec.appendChild(list); return sec;
