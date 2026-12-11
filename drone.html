@@ -1121,6 +1121,25 @@ body.wl-on .side,body.wl-on .maphint,body.wl-on .panel,body.wl-on .panel-head,bo
 .wl-by .linkbtn{color:#F4BFA6!important}
 @media (prefers-reduced-motion:reduce){.wl-sweep,.wl-dot,.wl-drone,.wl-rot{animation:none}.wl-drone,.wl-more,.wl{transition:none}}
 @media (min-width:761px){.wl-radar,.wl-drone{top:34vh}.wl-txt{bottom:4vh}}
+
+/* v79: פתיחה עם יותר שמנת, חלון "רגע לפני שמתחילים" עם יותר ירוק */
+.wl-radar span{border-color:rgba(243,238,226,.7)!important}.wl-radar span:nth-child(2){border-color:rgba(243,238,226,.5)!important}.wl-radar span:nth-child(3){border-color:rgba(243,238,226,.38)!important}
+.wl-sweep{background:conic-gradient(from 0deg,rgba(243,238,226,0) 0deg,rgba(243,238,226,.4) 40deg,rgba(243,238,226,0) 41deg)!important}
+.wl-chips span{background:rgba(243,238,226,.2)!important;border-color:rgba(243,238,226,.5)!important;color:#FBF8F1!important}
+.wl-sub,.wl-link{color:#F3EEE2!important}
+.wl-more{background:linear-gradient(rgba(243,238,226,.12),rgba(243,238,226,.12)),rgba(18,40,31,.86)!important;border-top-color:rgba(243,238,226,.45)!important}
+.wl-card{background:rgba(243,238,226,.16)!important;border-color:rgba(243,238,226,.34)!important}
+.wl-ic{background:rgba(243,238,226,.22)!important}
+.wl-card small,.wl-note{color:#E4DCC9!important}
+.wl-sheet{background:linear-gradient(rgba(243,238,226,.10),rgba(243,238,226,.10)),rgba(18,40,31,.92)!important}
+.opt:has(input:checked){border-color:#1F4A38!important;background:#E3EFE6!important}
+.opt input{accent-color:#1F4A38!important}
+.dialog.prof header{background:#1F4A38!important;border-color:#163A2C!important}
+.dialog.prof header h2{color:#F8F3E8!important}
+.dialog.prof header .back{color:#F4BFA6!important}
+.dialog.prof .sec h2:before{background:#1F4A38!important}
+.dialog.prof .opt{background:#FBF8F1}
+.dialog.prof .btn.primary{background:#1F4A38!important;border-color:#1F4A38!important;color:#F8F3E8!important}
 </style>
 </head>
 <body>
@@ -2079,7 +2098,7 @@ function openProfile(first){
   var root=document.getElementById('dlg'); root.replaceChildren();
   var p=state.profile||{purpose:'rec',weight:'mini'};
   function radio(name,val,label,sub){ var i=el('input',{type:'radio',name:name,value:val}); i.checked=(p[name]===val); return el('label',{class:'opt'},[i,el('span',{},[label,sub?el('small',{text:sub}):null])]); }
-  var dlg=el('div',{class:'dialog',role:'dialog','aria-modal':'true','aria-labelledby':'prT'},[
+  var dlg=el('div',{class:'dialog prof',role:'dialog','aria-modal':'true','aria-labelledby':'prT'},[
     el('header',{},[el('h2',{id:'prT',text:first?t('רגע לפני שמתחילים'):t('הפרופיל שלי')}),first?null:el('button',{class:'back',type:'button',onclick:close},[el('span',{'aria-hidden':'true',text:LANG==='en'?'←':'→'}),t('חזרה')])]),
     el('div',{class:'sec'},[el('p',{class:'hint',text:t('החוקים שונים לפי סוג הטיסה ומשקל הרחפן. הבחירה נשמרת, ואפשר לשנות אותה בכל רגע.')}),
       el('h2',{text:t('למה אתם טסים?')}),el('div',{class:'opts'},[radio('purpose','rec',t('פנאי וספורט'),t('רישיון מטיסן. עד 50 מטר, בלי טיסות לילה')),radio('purpose','com',t('מסחרי או כללי'),t('רישיון מטיס. עד 100 מטר, לילה בתנאים'))]),
@@ -2171,7 +2190,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='78', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='79', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
