@@ -1059,6 +1059,17 @@ label.small[for=q]{color:#F3EEE2!important}
 .shact{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:#FBF8F1;border:1px solid #DDD3BF;font-size:12.5px;font-weight:700;color:#1F4A38;text-align:center}
 .shact .ico{width:20px;height:20px}
 .shact:hover{background:#fff}.shact:focus-visible{outline:2px solid #B4593A;outline-offset:2px}
+
+/* v77 מסך נחיתת חירום בצבעי האתר, הרקע נשאר */
+#failScreen h2{color:#F8F3E8}
+#failScreen .fs-go{background:#F8F3E8;color:#1F4A38;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#failScreen .fs-go:hover{background:#fff}
+#failScreen .fs-wa{background:#1F4A38;border-color:#1F4A38;color:#F8F3E8;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#failScreen .fs-wa:hover{background:#163A2C}
+#failScreen .fs-pad{background:rgba(248,243,232,.6)}
+#failScreen .fs-drone svg,#failScreen .fs-drone svg *{fill:#F8F3E8}
+#failScreen small{color:#1F4A38;opacity:.85;font-weight:600}
+#failScreen .fs-go:focus-visible,#failScreen .fs-wa:focus-visible{outline-color:#F4BFA6}
 </style>
 </head>
 <body>
@@ -2093,7 +2104,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='76', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='77', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
