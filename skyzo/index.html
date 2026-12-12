@@ -1565,13 +1565,15 @@ if(isPhone()){ map.once('load',function(){ setTimeout(function(){ [].forEach.cal
 if(window.matchMedia('(max-width:760px)').matches){ try{ map.touchZoomRotate.disableRotation(); map.touchPitch.disable(); }catch(e){} }
 function sizeHint(){ var pn=document.querySelector('.panel'); if(pn) document.documentElement.style.setProperty('--pw',pn.offsetWidth+'px'); placeHint(); }
 // v86: בטלפון ההודעה "לחצו על המפה" נכנסת לרווח הפנוי בין כפתורי הצד לחלק התחתון, ולא מסתירה כפתורים
-function placeHint(){ var mh=document.getElementById('maphint'); if(!mh) return; var ps=['top','left','right','bottom']; ps.forEach(function(k){ mh.style.removeProperty(k); });
+function placeHint(){ var mh=document.getElementById('maphint'); if(!mh) return; var ps=['top','left','right','bottom','visibility']; ps.forEach(function(k){ mh.style.removeProperty(k); });
   if(!isPhone()||mh.hidden) return;
   var sd=document.querySelector('.side'), pn=document.querySelector('.panel'), hb=document.querySelector('body>.panel-head')||document.querySelector('.panel-head');
   var W=window.innerWidth, hh=(mh.querySelector('.mh-in')||mh).getBoundingClientRect().height||60;
-  var sr=sd?sd.getBoundingClientRect():{top:0,bottom:0,left:W,right:W}, sheetTop=pn?pn.getBoundingClientRect().top:window.innerHeight;
+  var sr=sd?sd.getBoundingClientRect():{top:0,bottom:0,left:W,right:W}, sheetTop=(function(){ var v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sheet')); return v>0?window.innerHeight-v:(pn?pn.getBoundingClientRect().top:window.innerHeight); })();
   var topBar=hb?hb.getBoundingClientRect().bottom:60;
   var set=function(k,v){ mh.style.setProperty(k,v,'important'); };
+  if(sheetTop<topBar+hh+16){ set('visibility','hidden'); return; }
+  if(!sd||sr.width<4){ set('top',Math.round(topBar+10)+'px'); set('left','12px'); set('right','12px'); return; }
   if(sheetTop-sr.bottom>=hh+20){ set('top',Math.round(sr.bottom+(sheetTop-sr.bottom-hh)/2)+'px'); set('left','12px'); set('right','12px'); }
   else { set('top',Math.round(topBar+10)+'px'); if(LANG==='en'){ set('left',Math.round(sr.right+8)+'px'); set('right','8px'); } else { set('right',Math.round(W-sr.left+8)+'px'); set('left','8px'); } } }
 window.addEventListener('resize',sizeHint);
@@ -2255,7 +2257,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='86', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='88', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
@@ -2934,12 +2936,6 @@ function startTour(){
     ['#phonesBtn','טלפונים','מספרי הטלפון לתיאום טיסה, לפי אזור.'],
     ['#myShootsBtn','ימי הצילום שלי','כל ימי הצילום ששמרתם, עם תחזית, ניווט ורשימת ציוד.'],
     ['#loginBtn','כניסה לחשבון','עם Google או עם קוד במייל. צריך אותה רק כדי לשמור ימי צילום.'],
-    ['#profBtn','סוג הטיסה','פנאי או מסחרי, ומשקל הרחפן. החוקים משתנים לפי זה.'],
-    ['#zonesBtn','סימון שטחים','בוחרים אילו אזורים יוצגו על המפה.'],
-    ['#satBtn','תצלום אוויר','מעבר בין מפה רגילה לתצלום אוויר.'],
-    ['#locBtn','המיקום שלי','בודקים מיד את המקום שבו אתם נמצאים.'],
-    ['#a11yBtn','נגישות','הגדלת טקסט, ניגודיות ועוד.'],
-    ['#langBtn','English','מעבר לאנגלית.'],
     ['.sec.cta .cta-go','מתחילים','לוחצים כאן, ואז על המקום במפה. מקבלים מיד: מותר או אסור, מזג אוויר ולמי להתקשר.']];
   function vis(e){ if(!e) return false; var r=e.getBoundingClientRect(); return r.width>4&&r.height>4&&r.bottom>0&&r.top<window.innerHeight&&getComputedStyle(e).visibility!=='hidden'; }
   var steps=S.filter(function(x){ return vis(document.querySelector(x[0])); }); if(!steps.length) return;
