@@ -1,2 +1,25 @@
+# Link previews (WhatsApp, Facebook, Instagram, X, LinkedIn, Telegram) may read the page.
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Facebot
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+User-agent: WhatsApp
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: LinkedInBot
+Allow: /
+
+User-agent: TelegramBot
+Allow: /
+
+# Everyone else, including search engines, stays out until launch + one month.
 User-agent: *
 Disallow: /
