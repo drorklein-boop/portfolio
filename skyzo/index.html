@@ -1199,6 +1199,20 @@ body.wl-on .side,body.wl-on .maphint,body.wl-on .panel,body.wl-on .panel-head,bo
 .dialog.prof .opt{background:#FBF8F1}
 .dialog.prof .btn.primary{background:#1F4A38!important;border-color:#1F4A38!important;color:#F8F3E8!important}
 </style>
+<style id="motion94">
+/* v94: תנועות קטנות. 1 לחיצה על כפתור, 4 חלקים שנפתחים, 12 הכל ניתן לעצירה באמצע */
+button,summary,.cta-go{transition:scale .22s cubic-bezier(.34,1.56,.64,1)}
+button:not(:disabled):active,summary:active,.cta-go:active{scale:.95;transition-duration:.07s}
+.hours button:not(:disabled):active{scale:.88}
+details{interpolate-size:allow-keywords}
+details::details-content{block-size:0;overflow:hidden;opacity:0;transition:block-size .34s cubic-bezier(.2,.8,.2,1),opacity .26s ease,content-visibility .34s allow-discrete}
+details[open]::details-content{block-size:auto;opacity:1}
+@media (prefers-reduced-motion:reduce){
+ button,summary,.cta-go{transition:none}
+ button:not(:disabled):active,summary:active,.cta-go:active{scale:1}
+ details::details-content{transition:none}
+}
+</style>
 </head>
 <body>
 <div class="rotate" aria-live="polite"><span aria-hidden="true">📱↻</span><div data-t>האתר עובד כשהטלפון לאורך. סובבו את הטלפון</div></div>
@@ -2273,7 +2287,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='93', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='94', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
@@ -3081,6 +3095,57 @@ function walk(root){
 }
 window.__icoWalk=walk; walk(document.body);
 new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(x){ if(x.nodeType===1&&!(x.classList&&x.classList.contains('icow'))) walk(x); else if(x.nodeType===3&&x.parentNode) walk(x.parentNode); }); }); }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<script id="motion94js">
+/* v94: 3 מספרים שעולים בספירה, 9 כיוון החלקה בין מסכים, 12 כל תנועה ממשיכה מהמקום הנוכחי שלה אם קוטעים אותה */
+(function(){
+  var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');
+  function reduced(){ return !!(RM&&RM.matches); }
+  // 9: לאן זזים. קדימה או אחורה
+  var nav=null;
+  var _go=window.go, _doBack=window.doBack;
+  if(typeof _go==='function') window.go=go=function(v){ if(state.view!==v) nav='fwd'; return _go.apply(this,arguments); };
+  if(typeof _doBack==='function') window.doBack=doBack=function(){ nav='back'; return _doBack.apply(this,arguments); };
+  var bodyAnim=null;
+  function slide(dir){
+    var b=document.getElementById('body'); if(!b||!b.animate||reduced()) return;
+    var rtl=getComputedStyle(b).direction==='rtl';
+    // בעברית "קדימה" מגיע משמאל, ו"אחורה" מגיע מימין. באנגלית הפוך
+    var sign=(dir==='fwd')===rtl?-1:1, dx=28*sign;
+    // 12: אם יש תנועה באמצע, ממשיכים מהנקודה שבה היא נמצאת עכשיו
+    var fromT='translateX('+dx+'px)', fromO=0;
+    if(bodyAnim&&bodyAnim.playState==='running'){ var cs=getComputedStyle(b); fromT=cs.transform==='none'?'none':cs.transform; fromO=parseFloat(cs.opacity); bodyAnim.cancel(); fromT=fromT==='none'?'translateX('+(dx*0.4)+'px)':fromT; fromO=Math.min(fromO,0.6); }
+    bodyAnim=b.animate([{transform:fromT,opacity:fromO},{transform:'translateX(0)',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
+  // 3: מספרים עולים בספירה. אם משנים שעה באמצע, הספירה ממשיכה מהמספר שמוצג עכשיו
+  var live={}, runs={};
+  function countAll(){
+    var b=document.getElementById('body'); if(!b) return;
+    b.querySelectorAll('dd').forEach(function(dd){
+      var tn=dd.firstChild; if(!tn||tn.nodeType!==3) return;
+      var m=/^(-?\d+)(.*)$/.exec(tn.nodeValue); if(!m) return;
+      var to=parseInt(m[1],10), suf=m[2], dt=dd.previousElementSibling, key=dt?dt.textContent:'';
+      if(!key) return;
+      var from=(key in live)?live[key]:0;
+      if(runs[key]) cancelAnimationFrame(runs[key]);
+      if(reduced()||from===to){ live[key]=to; return; }
+      var t0=performance.now(), D=650;
+      tn.nodeValue=from+suf;
+      (function step(now){
+        var p=Math.min(1,(now-t0)/D), e=1-Math.pow(1-p,3), v=Math.round(from+(to-from)*e);
+        live[key]=from+(to-from)*e; tn.nodeValue=v+suf;
+        if(p<1) runs[key]=requestAnimationFrame(step); else { live[key]=to; runs[key]=0; }
+      })(t0);
+    });
+  }
+  // נכנסים אחרי שאר העטיפות של render
+  setTimeout(function(){ setTimeout(function(){
+    var _r=window.render; if(typeof _r!=='function') return;
+    window.render=render=function(){ var d=nav; nav=null; var x=_r.apply(this,arguments); if(d) slide(d); if(state.view==='place'||state.sel) countAll(); return x; };
+  },0); },0);
+  // 4: כשחלק נפתח או נסגר, מתאימים את גובה הגיליון בטלפון אחרי שהתנועה נגמרת
+  document.addEventListener('toggle',function(e){ if(e.target&&e.target.tagName==='DETAILS'&&typeof SHEET!=='undefined'&&SHEET.fit){ setTimeout(function(){ SHEET.fit(); },360); } },true);
 })();
 </script>
 </body>
