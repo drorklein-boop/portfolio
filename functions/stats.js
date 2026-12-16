@@ -39,10 +39,10 @@ export async function onRequestGet(context) {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
       body: JSON.stringify({ query, variables: { a: ACCOUNT, f: from.toISOString(), t: now.toISOString(), tag: SITE_TAG } }) });
-  } catch (e) { return json({ error: 'upstream' }, 502, 30); }
+  } catch (e) { return json({ error: 'fetch failed' }, 500, 30); }
   const j = await r.json().catch(() => null);
   const acc = j && j.data && j.data.viewer && j.data.viewer.accounts && j.data.viewer.accounts[0];
-  if (!r.ok || !acc) return json({ error: 'upstream' }, 502, 30);
+  if (!r.ok || !acc) return json({ error: 'upstream', status: r.status, detail: ((j && j.errors) || []).map(e => e.message).join('; ').slice(0, 300) }, 500, 30);
 
   // ימים לפי שעון ישראל, 7 הימים האחרונים כולל היום
   const byDay = {};
