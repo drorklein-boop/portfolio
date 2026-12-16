@@ -59,6 +59,7 @@ export async function onRequestGet(context) {
   for (const x of acc.ref) {
     const h = (x.dimensions.refererHost || '').toLowerCase();
     const k = !h || h.endsWith('skyzo.co.il') ? 'direct' : /facebook|fb\./.test(h) ? 'facebook' : /instagram/.test(h) ? 'instagram' : /google/.test(h) ? 'google' : /bing/.test(h) ? 'bing' : /chatgpt|openai/.test(h) ? 'chatgpt' : h;
+    if (/^(localhost|127\.|192\.168\.)/.test(h)) continue; // בדיקות מקומיות לא נספרות כמקור
     src[k] = (src[k] || 0) + x.sum.visits;
   }
   const sources = Object.entries(src).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, v]) => ({ name, v }));
