@@ -2287,7 +2287,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='94', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='95', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
@@ -3130,10 +3130,10 @@ new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(
       var from=(key in live)?live[key]:0;
       if(runs[key]) cancelAnimationFrame(runs[key]);
       if(reduced()||from===to){ live[key]=to; return; }
-      var t0=performance.now(), D=650;
+      var t0=performance.now(), D=1600;
       tn.nodeValue=from+suf;
       (function step(now){
-        var p=Math.min(1,(now-t0)/D), e=1-Math.pow(1-p,3), v=Math.round(from+(to-from)*e);
+        var p=Math.min(1,(now-t0)/D), e=1-Math.pow(1-p,2), v=Math.round(from+(to-from)*e);
         live[key]=from+(to-from)*e; tn.nodeValue=v+suf;
         if(p<1) runs[key]=requestAnimationFrame(step); else { live[key]=to; runs[key]=0; }
       })(t0);
