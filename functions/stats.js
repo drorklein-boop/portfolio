@@ -17,7 +17,7 @@ function json(obj, status, maxAge) {
 }
 
 export async function onRequestGet(context) {
-  const token = context.env.CF_API_TOKEN;
+  const token = context.env.CF_API_TOKEN || context.env.CF_API_TOKEN1;
   if (!token) return json({ error: 'not configured' }, 503, 60);
 
   const cache = caches.default;
