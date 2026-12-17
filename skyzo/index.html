@@ -1214,7 +1214,7 @@ details[open]::details-content{block-size:auto;opacity:1}
 }
 </style>
 </head>
-<body>
+<body><!--email_off-->
 <div class="rotate" aria-live="polite"><span aria-hidden="true">📱↻</span><div data-t>האתר עובד כשהטלפון לאורך. סובבו את הטלפון</div></div>
 <a class="osmc" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
 <div id="map" class="loading" role="application" aria-label="מפה" data-ta="מפה"></div>
@@ -2287,7 +2287,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='95', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='96', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
@@ -3148,5 +3148,5 @@ new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(
   document.addEventListener('toggle',function(e){ if(e.target&&e.target.tagName==='DETAILS'&&typeof SHEET!=='undefined'&&SHEET.fit){ setTimeout(function(){ SHEET.fit(); },360); } },true);
 })();
 </script>
-</body>
+<!--/email_off--></body>
 </html>
