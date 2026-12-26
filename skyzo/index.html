@@ -18,6 +18,12 @@
 <meta property="og:image:alt" content="SKYZO, המפה של ישראל לטייסי רחפנים">
 <meta name="twitter:card" content="summary_large_image">
 <title>SKYZO | המפה של ישראל לטייסי רחפנים</title>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://skyzo.co.il/#website","url":"https://skyzo.co.il/","name":"SKYZO","alternateName":["סקייזו","SKYZO המפה של ישראל לטייסי רחפנים"],"inLanguage":"he-IL","description":"המפה של ישראל לטייסי רחפנים: אזורים אסורים, מזג אוויר ורוח לפי שעה, טלפונים לתיאום וימי צילום. חינם."},
+{"@type":"WebApplication","name":"SKYZO","url":"https://skyzo.co.il/","applicationCategory":"TravelApplication","operatingSystem":"Web","inLanguage":"he-IL","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"ILS"},"description":"מפה לטייסי רחפנים בישראל: איפה מותר להטיס, אזורים אסורים ושטחי אש, רוח ומזג אוויר לפי שעה, טלפונים לתיאום טיסה וימי צילום.","author":{"@type":"Person","name":"איתן קליין"}}
+]}
+</script>
 <meta name="copyright" content="© 2026 Ethan Klein. All rights reserved.">
 <link rel="icon" type="image/svg+xml" href="https://skyzo.co.il/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="https://skyzo.co.il/favicon-32.png">
@@ -1215,6 +1221,7 @@ details[open]::details-content{block-size:auto;opacity:1}
 </style>
 </head>
 <body><!--email_off-->
+<h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0">SKYZO, המפה של ישראל לטייסי רחפנים</h1>
 <div class="rotate" aria-live="polite"><span aria-hidden="true">📱↻</span><div data-t>האתר עובד כשהטלפון לאורך. סובבו את הטלפון</div></div>
 <a class="osmc" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
 <div id="map" class="loading" role="application" aria-label="מפה" data-ta="מפה"></div>
@@ -1270,7 +1277,7 @@ details[open]::details-content{block-size:auto;opacity:1}
 // v57: מסך "נחיתת חירום" כשהאתר לא נטען או שאין אינטרנט. סקריפט עצמאי, כדי שיעבוד גם אם שאר האתר נכשל
 (function(){
   var shown=null, T0=Date.now();
-  function lang(){ try{ var s=localStorage.getItem('flightcheck.lang'); if(s) return s==='en'?'en':'he';
+  function lang(){ try{ var s=localStorage.getItem('flightcheck.lang'); if(s) return s==='en'?'en':'he'; if(/bot|crawl|spider|slurp|Google-InspectionTool|Lighthouse|facebookexternalhit|WhatsApp|Bingbot/i.test(navigator.userAgent||'')) return 'he';
     var ls=(navigator.languages||[navigator.language||'']).join(',').toLowerCase(), tz=''; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){}
     return (!/(^|,)(he|iw)/.test(ls)&&!/^Asia\/(Jerusalem|Tel_Aviv)$/.test(tz))?'en':'he'; }catch(e){ return 'he'; } }
   var TX={he:{h:'נחיתת חירום',off:'אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב.',fail:'האתר לא הצליח להיטען הפעם.',go:'להמריא שוב',wa:'לספר לנו בוואטסאפ',code:'קוד',
@@ -1313,7 +1320,7 @@ var NATIONAL_BAN = { active:false, text:'בגלל המצב הביטחוני רש
 var SUPABASE = { url:'https://nwownjczzldnbzmkmmlv.supabase.co', anonKey:'sb_publishable_O3Hg95yRaQX2gSNc1qzKQA_p75if17X', providers:['google'] };
 // ---- שפה: עברית או אנגלית. הטקסטים בקוד כתובים בעברית, והתרגום לאנגלית נמצא במילון EN
 var LANG='he'; try{ var savedL=localStorage.getItem('flightcheck.lang'); if(savedL==='en') LANG='en';
-  else if(!savedL){ // ביקור ראשון: אם הדפדפן לא בעברית וגם לא נמצאים בשעון ישראל, פותחים באנגלית
+  else if(!savedL && !(/bot|crawl|spider|slurp|Google-InspectionTool|Lighthouse|facebookexternalhit|WhatsApp|Bingbot/i.test(navigator.userAgent||''))){ // v97: מנועי חיפוש תמיד רואים עברית. ביקור ראשון: אם הדפדפן לא בעברית וגם לא נמצאים בשעון ישראל, פותחים באנגלית
     var ls=(navigator.languages||[navigator.language||'']).join(',').toLowerCase(), tz='';
     try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){}
     if(!/(^|,)(he|iw)/.test(ls) && !/^Asia\/(Jerusalem|Tel_Aviv)$/.test(tz)) LANG='en'; } }catch(e){}
@@ -2287,7 +2294,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='96', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='97', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
