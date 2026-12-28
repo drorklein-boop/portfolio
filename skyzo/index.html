@@ -1369,18 +1369,18 @@ html.tab .body>.sec{margin-top:0}
 .calsaved>span{flex:1 1 200px;display:flex;flex-direction:column}
 .calsaved .xbtn{flex:0 0 auto}
 @media (prefers-reduced-motion:no-preference){
-button,.btn,summary{transition:scale .16s cubic-bezier(.3,1.6,.5,1)}
-.xbtn{transition:scale .16s cubic-bezier(.3,1.6,.5,1),transform .15s,box-shadow .15s}
-button:active,.btn:active,summary:active{scale:.93}
-.body.enter>*{animation:secIn .38s cubic-bezier(.2,.8,.3,1) both}
-.body.enter>*:nth-child(2){animation-delay:.05s}.body.enter>*:nth-child(3){animation-delay:.1s}.body.enter>*:nth-child(n+4){animation-delay:.15s}
-.xbtn.on>span[aria-hidden]{display:inline-block;animation:starPop .5s cubic-bezier(.3,1.6,.5,1)}
-.calsaved,.dialog{animation:secIn .3s cubic-bezier(.2,.8,.3,1) both}
-.calev{animation:secIn .3s ease-out both}
-.dots i{animation:starPop .4s ease-out both}
+button,.btn,summary,.cta-go{transition:scale .2s ease-out}
+.xbtn{transition:scale .2s ease-out,transform .2s ease-out,box-shadow .2s ease-out}
+button:not(:disabled):active,.btn:active,summary:active,.cta-go:active,.hours button:not(:disabled):active{scale:.97;transition-duration:.1s}
+.body.enter{animation:viewIn .32s ease-out}
+.xbtn.on>span[aria-hidden]{display:inline-block;animation:starIn .35s ease-out}
+.calsaved,.dialog{animation:viewIn .25s ease-out}
+.calev,.dots i{animation:fadeIn .3s ease-out}
+.mood{animation-timing-function:ease-out}
 }
-@keyframes secIn{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
-@keyframes starPop{0%{scale:.2}65%{scale:1.45}100%{scale:1}}
+@keyframes viewIn{from{opacity:.25;translate:0 6px}to{opacity:1;translate:0 0}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes starIn{0%{scale:.7}60%{scale:1.12}100%{scale:1}}
 </style>
 </head>
 <body><!--email_off-->
@@ -2256,7 +2256,7 @@ function grabText(){ var gs=document.querySelector('#grabBtn span'); if(!gs) ret
 var lastViewKey='', enterT=null;
 function enterAnim(b){
   var k=[state.view,state.sel&&state.sel.p,planBy,calM,calD,calForm].join('|'); if(k===lastViewKey) return; lastViewKey=k;
-  if(REDUCED) return; clearTimeout(enterT); b.classList.remove('enter'); void b.offsetWidth; b.classList.add('enter'); enterT=setTimeout(function(){ b.classList.remove('enter'); },700);
+  if(REDUCED) return; clearTimeout(enterT); b.classList.remove('enter'); void b.offsetWidth; b.classList.add('enter'); enterT=setTimeout(function(){ b.classList.remove('enter'); },400);
 }
 function render(){
   var b=document.getElementById('body'); b.replaceChildren(); enterAnim(b);
