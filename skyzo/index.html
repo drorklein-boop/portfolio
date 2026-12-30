@@ -1962,6 +1962,9 @@ function correctQuery(q){
 // קיצורים נפוצים של שמות יישובים
 var ABBR={'ת"א':'תל אביב','תל"א':'תל אביב','ב"ש':'באר שבע','י-ם':'ירושלים','ים':null,'פ"ת':'פתח תקווה','ר"ג':'רמת גן','ר"צ':'ראשון לציון','ראשל"צ':'ראשון לציון','ב"ב':'בני ברק','ק"ש':'קריית שמונה','ק"ג':'קריית גת','ק"א':'קריית אתא','ק"ב':'קריית ביאליק','ק"ט':'קריית טבעון','נס"צ':'נס ציונה','הוד"ש':'הוד השרון','רמה"ש':'רמת השרון','ז"י':'זכרון יעקב','מ"א':'מעלה אדומים','כ"ס':'כפר סבא','ר"ע':'ראש העין','בית"ש':'בית שאן'};
 function expandAbbr(q){ var x=q.replace(/[״”“]/g,'"').replace(/[׳’]/g,"'"); return x.split(/(\s+|,)/).map(function(w){ return ABBR[w]?ABBR[w]:w; }).join(''); }
+// אתרי טבע שהחיפוש ברשת מוצא לא נכון: כאן התשובה קבועה ומדויקת
+var SITES=[{p:['עין עבדת','Ein Avdat',30.82639,34.76667],n:['עין עבדת','עין עבדאת','גן לאומי עין עבדת','קניון עין עבדת','Ein Avdat','En Avdat','Ein Ovdat']}];
+function siteMatch(q){ var k=nz(q); return SITES.filter(function(s){ return s.n.some(function(n){ return nz(n)===k; }); }); }
 function nomi(q){ return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language='+LANG+'&countrycodes=il,ps&q='+encodeURIComponent(q)).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }
 // v49: שמות מקומות נקיים: בלי מיקוד, נפה, מחוז, מספר כביש או כתב שלא מתאים לשפה
 function cleanParts(parts){ var out=[]; parts.forEach(function(x){ x=String(x||'').trim(); if(!x) return; if(/^[\d*\s\-]+$/.test(x)) return; if(/^(נפת|מחוז)\s/.test(x)) return; if(/^(ישראל|Israel)$/i.test(x)) return; if(/(Subdistrict|District)$/i.test(x)) return; if(LANG==='he'&&/[\u0600-\u06FF]/.test(x)) return; if(out.indexOf(x)<0) out.push(x); }); return out; }
@@ -1982,6 +1985,8 @@ document.getElementById('searchForm').addEventListener('submit', function(ev){
   if(!q0){ box.hidden=true; return; }
   var q=expandAbbr(q0), abbr=(q!==q0.replace(/[״”“]/g,'"').replace(/[׳’]/g,"'"));
   box.hidden=false; box.replaceChildren(el('div',{class:'small',style:'padding:10px 12px',text:t('מחפש…')}));
+  var known=siteMatch(q);
+  if(known.length) return showResults([],null,known);
   var fix=correctQuery(q), local=fuzzyPlaces(q,4).filter(function(m){ return m.sc<=maxD(nz(q)); });
   nomi(q).then(function(list){
     if(list.length) return showResults(list,abbr?t('תיקנתי ל: {q}',{q:q}):null,null);
@@ -3014,8 +3019,9 @@ function openShoot(sh){
         }
         if(sh.place && sh.place!==origPlace){
           btn.disabled=true; btn.textContent=t('מאתר את הכתובת…');
-          fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=he&countrycodes=il,ps&q='+encodeURIComponent(sh.place))
-            .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+          var known=siteMatch(sh.place);
+          (known.length?Promise.resolve([{lat:known[0].p[2],lon:known[0].p[3]}]):fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=he&countrycodes=il,ps&q='+encodeURIComponent(sh.place))
+            .then(function(r){ if(!r.ok) throw 0; return r.json(); }))
             .then(function(list){ if(list.length){ sh.lat=+list[0].lat; sh.lon=+list[0].lon; finish(t('נשמר. המיקום עודכן לפי הכתובת')); } else { btn.disabled=false; btn.textContent=t('שמירה'); toast('לא מצאתי את הכתובת. בדקו את הכתיב, או השאירו את הנקודה שבחרתם'); origPlace=sh.place; } })
             .catch(function(){ btn.disabled=false; btn.textContent=t('שמירה'); toast('איתור הכתובת לא הצליח כרגע. לחיצה נוספת תשמור בלי לשנות מיקום'); origPlace=sh.place; });
         } else finish();
