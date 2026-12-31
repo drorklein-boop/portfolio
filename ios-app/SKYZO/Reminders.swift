@@ -1,0 +1,81 @@
+import UIKit
+import UserNotifications
+
+/// תזכורת ב־19:00 בערב שלפני כל יום צילום. נשמר רק בטלפון, בלי שרת.
+struct Shoot {
+    let id: String, name: String, place: String, date: String
+
+    init?(_ d: [String: Any]) {
+        guard let id = d["id"] as? String, !id.isEmpty,
+              let date = d["date"] as? String, date.count == 10 else { return nil }
+        self.id = id
+        self.date = date
+        name = d["name"] as? String ?? ""
+        place = d["place"] as? String ?? ""
+    }
+
+    /// הערב שלפני, לפי שעון ישראל
+    var remindAt: DateComponents? {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Asia/Jerusalem")!
+        let p = date.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3,
+              let day = cal.date(from: DateComponents(year: p[0], month: p[1], day: p[2], hour: 19)),
+              let eve = cal.date(byAdding: .day, value: -1, to: day), eve > Date() else { return nil }
+        var c = cal.dateComponents([.year, .month, .day, .hour, .minute], from: eve)
+        c.timeZone = cal.timeZone
+        return c
+    }
+}
+
+final class Reminders {
+    private let center = UNUserNotificationCenter.current()
+    private let askedKey = "reminders.asked"
+
+    func sync(_ shoots: [Shoot], english: Bool, from vc: UIViewController) {
+        let future = shoots.filter { $0.remindAt != nil }.sorted { $0.date < $1.date }
+        center.getNotificationSettings { settings in
+            DispatchQueue.main.async {
+                switch settings.authorizationStatus {
+                case .authorized, .provisional, .ephemeral:
+                    self.schedule(future, english: english)
+                case .notDetermined where !future.isEmpty && !UserDefaults.standard.bool(forKey: self.askedKey):
+                    self.ask(future, english: english, from: vc)
+                default:
+                    break
+                }
+            }
+        }
+    }
+
+    private func ask(_ shoots: [Shoot], english: Bool, from vc: UIViewController) {
+        guard vc.presentedViewController == nil else { return }
+        UserDefaults.standard.set(true, forKey: askedKey)
+        let a = UIAlertController(title: english ? "Remind you the evening before?" : "להזכיר לכם בערב לפני?",
+                                  message: english ? "We'll send a reminder at 19:00 on the evening before each shooting day."
+                                                   : "נשלח תזכורת ב־19:00 בערב שלפני כל יום צילום.",
+                                  preferredStyle: .alert)
+        a.addAction(UIAlertAction(title: english ? "Not now" : "לא עכשיו", style: .cancel))
+        a.addAction(UIAlertAction(title: english ? "Yes, remind me" : "כן, להזכיר", style: .default) { _ in
+            self.center.requestAuthorization(options: [.alert, .sound]) { ok, _ in
+                if ok { DispatchQueue.main.async { self.schedule(shoots, english: english) } }
+            }
+        })
+        vc.present(a, animated: true)
+    }
+
+    private func schedule(_ shoots: [Shoot], english: Bool) {
+        center.removeAllPendingNotificationRequests()
+        for s in shoots.prefix(60) {   // iOS שומר עד 64 תזכורות
+            guard let when = s.remindAt else { continue }
+            let c = UNMutableNotificationContent()
+            c.title = english ? "Shooting day tomorrow" : "מחר יום צילום"
+            let what = [s.name, s.place].filter { !$0.isEmpty }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+            c.body = (what + [english ? "Check wind and restrictions again before you fly."
+                                      : "כדאי לבדוק שוב רוח והגבלות לפני שממריאים."]).joined(separator: "\n")
+            c.sound = .default
+            center.add(UNNotificationRequest(identifier: "shoot-" + s.id, content: c,
+                                             trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+        }
+    }
+}

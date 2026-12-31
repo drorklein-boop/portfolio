@@ -1,0 +1,43 @@
+name: SKYZO
+options:
+  bundleIdPrefix: il.co.skyzo
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  SKYZO:
+    type: application
+    platform: iOS
+    supportedDestinations: [iOS, macCatalyst]
+    sources: [SKYZO]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: il.co.skyzo.app
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        "TARGETED_DEVICE_FAMILY[sdk=iphone*]": "1"
+        "TARGETED_DEVICE_FAMILY[sdk=macosx*]": "2,6"
+        DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: "NO"
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": Mac.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: SKYZO/Info.plist
+      properties:
+        CFBundleDisplayName: SKYZO
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: he
+        CFBundleLocalizations: [he, en]
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        LSApplicationCategoryType: public.app-category.navigation
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        NSLocationWhenInUseUsageDescription: המיקום משמש רק כדי לבדוק אם מותר להטיס רחפן בנקודה שבה אתם נמצאים.
+        ITSAppUsesNonExemptEncryption: false

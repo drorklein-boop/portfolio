@@ -1,0 +1,46 @@
+name: SKYZO app
+on:
+  push:
+    branches: [ios-app]
+    paths: ['ios-app/**', '.github/workflows/ios.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [iphone, mac]
+    defaults:
+      run:
+        working-directory: ios-app
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          if [ "${{ matrix.target }}" = iphone ]; then D='generic/platform=iOS Simulator'; else D='generic/platform=macOS,variant=Mac Catalyst'; fi
+          xcodebuild -project SKYZO.xcodeproj -scheme SKYZO -configuration Debug -destination "$D" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || {
+              grep -E 'error:|FAILED' build.log | sort -u | head -9 | sed 's/^/::error::/'; tail -40 build.log; exit 1; }
+          grep -E 'warning:' build.log | sort -u | head -8 | sed 's/^/::warning::/' || true
+      - name: Run on iPhone simulator
+        if: matrix.target == 'iphone'
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for r in sorted(d) if 'iOS' in r for x in d[r] if 'iPhone' in x['name']][-1])")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/SKYZO.app
+          PID=$(xcrun simctl launch "$ID" il.co.skyzo.app | awk '{print $2}')
+          sleep 45
+          mkdir -p shots; xcrun simctl io "$ID" screenshot shots/iphone.png
+          if ps -p "$PID" > /dev/null; then echo "::notice::app still running after 45 seconds"; else echo "::error::app crashed"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SKYZO-${{ matrix.target }}
+          path: |
+            ios-app/shots
+            ios-app/build.log
