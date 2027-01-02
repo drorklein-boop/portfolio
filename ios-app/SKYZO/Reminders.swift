@@ -36,6 +36,10 @@ final class Reminders {
         let future = shoots.filter { $0.remindAt != nil }.sorted { $0.date < $1.date }
         center.getNotificationSettings { settings in
             DispatchQueue.main.async {
+                #if DEBUG
+                NSLog("SKYZOTEST sync future=%d status=%d asked=%d busy=%d", future.count, settings.authorizationStatus.rawValue,
+                      UserDefaults.standard.bool(forKey: self.askedKey) ? 1 : 0, vc.presentedViewController == nil ? 0 : 1)
+                #endif
                 switch settings.authorizationStatus {
                 case .authorized, .provisional, .ephemeral:
                     self.schedule(future, english: english)
@@ -62,6 +66,9 @@ final class Reminders {
             }
         })
         vc.present(a, animated: true)
+        #if DEBUG
+        NSLog("SKYZOTEST reminder question shown")
+        #endif
     }
 
     private func schedule(_ shoots: [Shoot], english: Bool) {

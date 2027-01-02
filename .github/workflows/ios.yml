@@ -33,9 +33,11 @@ jobs:
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for r in sorted(d) if 'iOS' in r for x in d[r] if 'iPhone' in x['name']][-1])")
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
           xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/SKYZO.app
-          PID=$(xcrun simctl launch "$ID" il.co.skyzo.app | awk '{print $2}')
-          sleep 45
+          PID=$(SIMCTL_CHILD_SKYZO_TEST_SHOOT=1 xcrun simctl launch "$ID" il.co.skyzo.app | awk '{print $2}')
+          sleep 60
           mkdir -p shots; xcrun simctl io "$ID" screenshot shots/iphone.png
+          xcrun simctl spawn "$ID" log show --last 3m --style compact --predicate 'eventMessage CONTAINS "SKYZOTEST"' > shots/log.txt 2>&1 || true
+          grep -o 'SKYZOTEST.*' shots/log.txt | tr '\n' ';' | cut -c1-1500 | sed 's/^/::notice::/'; echo
           if ps -p "$PID" > /dev/null; then echo "::notice::app still running after 45 seconds"; else echo "::error::app crashed"; exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()

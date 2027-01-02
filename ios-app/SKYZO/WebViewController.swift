@@ -28,6 +28,11 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         }
         cfg.userContentController.add(self, name: "skyzo")
 
+        let foot = UIView()   // מתחת לאתר, באותו צבע של שורת הקישורים
+        foot.backgroundColor = UIColor(red: 0x16/255, green: 0x36/255, blue: 0x2A/255, alpha: 1)
+        foot.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(foot)
+
         web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -40,6 +45,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         NSLayoutConstraint.activate([
             web.topAnchor.constraint(equalTo: safe.topAnchor),
             web.bottomAnchor.constraint(equalTo: safe.bottomAnchor),
+            foot.topAnchor.constraint(equalTo: safe.bottomAnchor),
+            foot.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            foot.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            foot.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             web.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             web.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
@@ -71,6 +80,9 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
         guard m.frameInfo.isMainFrame, m.frameInfo.securityOrigin.host == host,
               let body = m.body as? [String: Any], let type = body["type"] as? String else { return }
+        #if DEBUG
+        NSLog("SKYZOTEST message %@", String(describing: body))
+        #endif
         switch type {
         case "shoots":
             english = body["lang"] as? String == "en"
@@ -112,6 +124,16 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
         offline?.removeFromSuperview()
         offline = nil
+        #if DEBUG
+        // בדיקה אוטומטית בלבד, לא נכנס לגרסה של החנות: שומרים יום צילום עוד שבוע
+        if ProcessInfo.processInfo.environment["SKYZO_TEST_SHOOT"] == "1" {
+            let js = """
+            setTimeout(function(){ var d=new Date(Date.now()+7*864e5).toISOString().slice(0,10);
+            localStorage.setItem('flightcheck.shoots.v1', JSON.stringify([{id:'test1',name:'Test',place:'Test',date:d,done:false,status:'plan'}])); }, 3000); 1
+            """
+            w.evaluateJavaScript(js) { r, e in NSLog("SKYZOTEST inject %@ %@", String(describing: r), String(describing: e)) }
+        }
+        #endif
     }
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) {
         let e = e as NSError
