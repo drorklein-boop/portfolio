@@ -1,0 +1,24 @@
+name: SKYZO store pictures
+# מעלה את store/*.png לדף האפליקציה בעברית. לא מגיש לבדיקה.
+on:
+  push:
+    branches: [ios-app]
+    paths: ['store/**']
+permissions:
+  contents: read
+concurrency: store-pictures
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: apple
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install pyjwt==2.10.1 cryptography==44.0.0 requests==2.32.3
+      - run: python store/upload.py
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
