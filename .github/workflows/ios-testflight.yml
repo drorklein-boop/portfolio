@@ -34,9 +34,10 @@ jobs:
           trap 'rm -f "$K"' EXIT
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
           fail() { grep -E 'error:|FAILED' "$1" | sort -u | head -9 | sed 's/^/::error::/'; exit 1; }
+          # בלי חתימה כאן: החתימה לחנות נעשית בייצוא, ולא צריך מכשיר רשום
           xcodebuild -project SKYZO.xcodeproj -scheme SKYZO -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath build/SKYZO.xcarchive CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$TEAM" \
-            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" "${AUTH[@]}" archive > archive.log 2>&1 || fail archive.log
+            -archivePath build/SKYZO.xcarchive CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM="$TEAM" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive > archive.log 2>&1 || fail archive.log
           cat > export.plist <<P
           <?xml version="1.0" encoding="UTF-8"?>
           <plist version="1.0"><dict>

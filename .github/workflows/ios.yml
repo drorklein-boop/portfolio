@@ -2,7 +2,7 @@ name: SKYZO app
 on:
   push:
     branches: [ios-app]
-    paths: ['ios-app/**', '.github/workflows/ios.yml']
+    paths: ['ios-app/**', '!ios-app/release.txt', '.github/workflows/ios.yml']
 permissions:
   contents: read
 jobs:
