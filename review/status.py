@@ -25,3 +25,5 @@ b = api('GET', f'builds?filter[app]={APP}&filter[version]={BUILD}&filter[preRele
 bd = api('GET', f"builds/{b['id']}/buildBetaDetail")['data']['attributes']
 gs = api('GET', f'apps/{APP}/betaGroups')['data']
 note(f"testflight build {BUILD}: {bd.get('internalBuildState')}, auto notify: {bd.get('autoNotifyEnabled')}, groups: {[(g['attributes'].get('isInternalGroup'), g['attributes'].get('hasAccessToAllBuilds')) for g in gs]}")
+m = [x for x in api('GET', f'apps/{APP}/appStoreVersions?filter[platform]=MAC_OS&limit=10')['data'] if x['attributes']['versionString'] == '1.0'][0]
+note(f"mac state: {m['attributes']['appStoreState']}, release: {m['attributes']['releaseType']}")
