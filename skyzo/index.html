@@ -618,7 +618,19 @@ html[dir=ltr] .coords{text-align:left}
  html[dir=ltr] .layers,html[dir=ltr] .a11y{right:82px}
 }
 
-.osmc{display:none}
+/* v112: קרדיט קטן על המפה בטלפון. לחיצה פותחת את הקרדיט המלא */
+.mapcred{display:none}
+@media (max-width:760px){
+ .mapcred{display:flex;flex-direction:column-reverse;align-items:flex-start;position:fixed;z-index:1;left:6px;bottom:calc(var(--sheet,52dvh) + 4px);max-width:calc(100vw - 12px);text-align:left}
+ .mapcred button{display:block;border:0;margin:0;font:inherit;font-size:10px;line-height:1.2;padding:4px 7px;border-radius:7px;background:rgba(255,255,255,.78);color:#333;cursor:pointer;position:relative}
+ .mapcred button::after{content:"";position:absolute;inset:-8px -6px -4px}
+ .mapcred #mapCredFull{margin-bottom:4px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.95);color:#333;font-size:11px;line-height:1.45;max-width:290px}
+ .mapcred p{margin:0}
+ .mapcred p+p{margin-top:4px}
+ .mapcred a{color:#1F4A38;text-decoration:underline}
+ .mapcred.nosat .mc-esri{display:none}
+ body:has(.panel.full) .mapcred{display:none}
+}
 /* v41: טלפון. סרגל עליון עם החיפוש כשמסתכלים על מקום, נוחות כמו באפליקציה */
 .whlab{display:flex;align-items:baseline;gap:6px;margin:12px 2px 6px;font-size:14px}
 .whlab b{font-size:15px}.whlab small{color:var(--mute);font-size:13px}
@@ -658,15 +670,12 @@ html[dir=ltr] .coords{text-align:left}
  .panel.inview #profHold{display:none}
  #profHold .profchip{margin:0}
  .whenpick.tap{pointer-events:auto;z-index:2;-webkit-appearance:none;appearance:none;font-size:16px;cursor:pointer;background:transparent;border:0;color:transparent}
- .osmc{display:block;position:fixed;z-index:1;left:6px;bottom:calc(var(--sheet,52dvh) + 4px);font-size:10px;line-height:1;padding:3px 5px;border-radius:6px;background:rgba(255,255,255,.7);color:#555;text-decoration:none}
  html[dir=ltr] .maphint{left:12px!important;right:84px!important}
- html[dir=ltr] .osmc{left:auto;right:6px}
 }
  @media (max-width:760px){ .grab{touch-action:none!important} }
 
 /* v47: טלפון */
 @media (max-width:760px){
- .osmc{display:none!important}
  body:has(.panel.full) .maplibregl-ctrl-bottom-left,body:has(.panel.full) .maplibregl-ctrl-bottom-right{display:none}
  .langfab{top:calc(58px + env(safe-area-inset-top))!important;height:36px;padding:0 14px;font-size:14px}
  body:has(#intro.show) .langfab{top:calc(62px + env(safe-area-inset-top))!important}
@@ -1144,7 +1153,7 @@ label.small[for=q]{color:#F3EEE2!important}
 #failScreen .fs-go:focus-visible,#failScreen .fs-wa:focus-visible{outline-color:#F4BFA6}
 
 /* v78 מסך פתיחה B */
-body.wl-on .side,body.wl-on .maphint,body.wl-on .panel,body.wl-on .panel-head,body.wl-on .shootbar,body.wl-on .foot,body.wl-on .langfab,body.wl-on .maplibregl-ctrl,body.wl-on #grabBtn,body.wl-on .banbar{visibility:hidden!important}
+body.wl-on .side,body.wl-on .maphint,body.wl-on .panel,body.wl-on .panel-head,body.wl-on .shootbar,body.wl-on .foot,body.wl-on .langfab,body.wl-on .mapcred,body.wl-on .maplibregl-ctrl,body.wl-on #grabBtn,body.wl-on .banbar{visibility:hidden!important}
 .wl{position:fixed;inset:0;z-index:2147483000;color:#F3EEE2;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Assistant,Heebo,Arial,sans-serif;transition:opacity .75s ease;overflow:hidden}
 .wl.out{opacity:0;pointer-events:none}
 .wl-dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,30,23,.45),rgba(14,30,23,.3) 38%,rgba(14,30,23,.9) 64%,#12281F)}
@@ -1417,7 +1426,7 @@ button:not(:disabled):active,.btn:active,summary:active,.cta-go:active,.hours bu
 <body><!--email_off-->
 <h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0">SKYZO, המפה של ישראל לטייסי רחפנים</h1>
 <div class="rotate" aria-live="polite"><span aria-hidden="true">📱↻</span><div data-t>האתר עובד כשהטלפון לאורך. סובבו את הטלפון</div></div>
-<a class="osmc" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+<div class="mapcred" id="mapCred" dir="ltr"><button type="button" id="mapCredBtn" aria-expanded="false" aria-controls="mapCredFull" aria-label="קרדיטים של המפה" data-ta="קרדיטים של המפה"><span class="mc-esri">Powered by Esri · </span>© OpenStreetMap</button><div id="mapCredFull" hidden><p class="mc-esri">Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Esri, Vantor, Earthstar Geographics, and the GIS User Community</p><p><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p></div></div>
 <div id="map" class="loading" role="application" aria-label="מפה" data-ta="מפה"></div>
 <div class="intro eilat show" id="intro" aria-hidden="true"><div class="scene" id="scene"><svg class="ly sky" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E3656"/><stop offset=".28" stop-color="#46668C"/><stop offset=".43" stop-color="#C98E78"/><stop offset=".47" stop-color="#F0B27C"/><stop offset=".55" stop-color="#F8D6A6"/></linearGradient></defs><rect width="1600" height="900" fill="url(#skyG)"/><g class="clouds" fill="#F7C7A4" opacity=".35"><ellipse cx="300" cy="190" rx="220" ry="9"/><ellipse cx="420" cy="215" rx="140" ry="6"/><ellipse cx="1180" cy="160" rx="260" ry="10"/><ellipse cx="1320" cy="190" rx="150" ry="6"/></g></svg><svg class="ly far" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="sunG"><stop offset="0" stop-color="#FFF4D6" stop-opacity=".95"/><stop offset=".25" stop-color="#FFD9A0" stop-opacity=".55"/><stop offset="1" stop-color="#FFC48A" stop-opacity="0"/></radialGradient><linearGradient id="hazeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8D6A6" stop-opacity="0"/><stop offset="1" stop-color="#F8D6A6" stop-opacity=".55"/></linearGradient></defs><circle cx="905" cy="322" r="230" fill="url(#sunG)"/><circle cx="905" cy="322" r="21" fill="#FFF3D2"/><path d="M0,382 L0,318 L90,300 L170,322 L250,296 L340,330 L430,316 L520,344 L610,350 L700,368 L772,379 L772,383 L0,383Z" fill="#B07F72"/><path d="M1600,383 L1600,300 L1520,288 L1440,312 L1350,294 L1260,326 L1170,316 L1080,341 L990,352 L900,369 L828,379 L828,383Z" fill="#8E7189"/><rect y="290" width="1600" height="94" fill="url(#hazeG)"/></svg><svg class="ly ground" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="watG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BD3D6"/><stop offset=".12" stop-color="#58B2C0"/><stop offset=".5" stop-color="#1E7F98"/><stop offset="1" stop-color="#0D536A"/></linearGradient><linearGradient id="landL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C08868"/><stop offset=".55" stop-color="#A8664A"/><stop offset="1" stop-color="#84503A"/></linearGradient><linearGradient id="landR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C6070"/><stop offset=".55" stop-color="#644957"/><stop offset="1" stop-color="#4E3846"/></linearGradient><radialGradient id="glareG"><stop offset="0" stop-color="#FFE6B8" stop-opacity=".6"/><stop offset="1" stop-color="#FFE6B8" stop-opacity="0"/></radialGradient><linearGradient id="hz2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8D6A6" stop-opacity=".55"/><stop offset="1" stop-color="#F8D6A6" stop-opacity="0"/></linearGradient><clipPath id="watC"><path d="M560,388 Q800,378 1040,388 L1052,395 L1069,402 L1079,415 L1104,424 L1129,441 L1150,449 L1173,463 L1199,482 L1236,500 L1262,518 L1272,528 L1300,541 L1340,566 L1381,590 L1421,616 L1452,640 L1471,648 L1530,684 L1600,720 L1600,900 L0,900 L0,760 L60,716 L110,681 L150,654 L168,644 L192,623 L232,598 L262,571 L300,550 L318,538 L338,519 L372,499 L401,479 L430,459 L455,451 L472,438 L498,421 L522,412 L531,401 L548,395 L560,388 Z"/></clipPath></defs>
 <path d="M560,388 Q800,378 1040,388 L1052,395 L1069,402 L1079,415 L1104,424 L1129,441 L1150,449 L1173,463 L1199,482 L1236,500 L1262,518 L1272,528 L1300,541 L1340,566 L1381,590 L1421,616 L1452,640 L1471,648 L1530,684 L1600,720 L1600,900 L0,900 L0,760 L60,716 L110,681 L150,654 L168,644 L192,623 L232,598 L262,571 L300,550 L318,538 L338,519 L372,499 L401,479 L430,459 L455,451 L472,438 L498,421 L522,412 L531,401 L548,395 L560,388 Z" fill="url(#watG)"/>
@@ -1964,7 +1973,16 @@ function drawShootMarkers(){
     shootMarkers.push(m); });
 }
 var satOn=true, hiddenForSat=[]; try{ if(localStorage.getItem('flightcheck.sat.v1')==='0') satOn=false; }catch(e){}
+function drawCred(){ var c=document.getElementById('mapCred'); if(c) c.classList.toggle('nosat',!satOn); }
+(function(){ var b=document.getElementById('mapCredBtn'), f=document.getElementById('mapCredFull'); if(!b||!f) return;
+  function show(o){ f.hidden=!o; b.setAttribute('aria-expanded',String(o)); }
+  b.addEventListener('click',function(){ show(f.hidden); });
+  document.addEventListener('pointerdown',function(e){ if(!f.hidden && !e.target.closest('#mapCred')) show(false); },true);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') show(false); });
+  drawCred();
+})();
 function setSat(on){
+  drawCred();
   if(!map.getLayer('sat')) return;
   map.setLayoutProperty('sat','visibility',on?'visible':'none');
   if(on && !hiddenForSat.length){
@@ -2543,7 +2561,7 @@ function openAbout(first){
   });
 })();
 // ---- צור קשר: חוות דעת, באגים, מי יצר את האתר
-var SITE_VER='111', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
+var SITE_VER='112', CREATOR='איתן קליין', IG_URL='https://www.instagram.com/e.drone2026/';
 function contactMail(){ return ['ethankleinhaifa','gmail.com'].join('@'); }
 function contactWa(){ return ['972','504','404','313'].join(''); }
 function bugInfo(){
