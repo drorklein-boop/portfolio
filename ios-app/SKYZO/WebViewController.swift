@@ -54,6 +54,11 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         ])
         load()
 
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self = self else { return }
+            self.reminders.refresh(from: self)
+        }
+
         // החיבור חזר: טוענים מחדש לבד
         monitor.pathUpdateHandler = { [weak self] path in
             guard path.status == .satisfied else { return }

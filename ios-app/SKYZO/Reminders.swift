@@ -30,20 +30,28 @@ struct Shoot {
 
 final class Reminders {
     private let center = UNUserNotificationCenter.current()
-    private let askedKey = "reminders.asked"
+    private let askedKey = "reminders.askedFor"   // ימי הצילום שכבר שאלנו עליהם
+    private let maxAsks = 3
+    private var last: (shoots: [Shoot], english: Bool)?
+
+    /// כשחוזרים לאפליקציה: בודקים שוב, למקרה שהשאלה התפספסה או שההתראות הופעלו בהגדרות
+    func refresh(from vc: UIViewController) {
+        if let l = last { sync(l.shoots, english: l.english, from: vc) }
+    }
 
     func sync(_ shoots: [Shoot], english: Bool, from vc: UIViewController) {
+        last = (shoots, english)
         let future = shoots.filter { $0.remindAt != nil }.sorted { $0.date < $1.date }
         center.getNotificationSettings { settings in
             DispatchQueue.main.async {
                 #if DEBUG
                 NSLog("SKYZOTEST sync future=%d status=%d asked=%d busy=%d", future.count, settings.authorizationStatus.rawValue,
-                      UserDefaults.standard.bool(forKey: self.askedKey) ? 1 : 0, vc.presentedViewController == nil ? 0 : 1)
+                      self.asked.count, vc.presentedViewController == nil ? 0 : 1)
                 #endif
                 switch settings.authorizationStatus {
                 case .authorized, .provisional, .ephemeral:
                     self.schedule(future, english: english)
-                case .notDetermined where !future.isEmpty && !UserDefaults.standard.bool(forKey: self.askedKey):
+                case .notDetermined where self.asked.count < self.maxAsks && future.contains(where: { !self.asked.contains($0.id) }):
                     self.ask(future, english: english, from: vc)
                 default:
                     break
@@ -52,9 +60,18 @@ final class Reminders {
         }
     }
 
-    private func ask(_ shoots: [Shoot], english: Bool, from vc: UIViewController) {
-        guard vc.presentedViewController == nil else { return }
-        UserDefaults.standard.set(true, forKey: askedKey)
+    private var asked: [String] { UserDefaults.standard.stringArray(forKey: askedKey) ?? [] }
+
+    private func ask(_ shoots: [Shoot], english: Bool, from vc: UIViewController, tries: Int = 10) {
+        // חלון אחר פתוח, למשל בחירת תאריך: מנסים שוב עוד רגע
+        guard vc.presentedViewController == nil, vc.viewIfLoaded?.window != nil else {
+            if tries > 0 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.ask(shoots, english: english, from: vc, tries: tries - 1) }
+            }
+            return
+        }
+        guard let new = shoots.first(where: { !asked.contains($0.id) }) else { return }
+        UserDefaults.standard.set(asked + [new.id], forKey: askedKey)
         let a = UIAlertController(title: english ? "Remind you the evening before?" : "להזכיר לכם בערב לפני?",
                                   message: english ? "We'll send a reminder at 19:00 on the evening before each shooting day."
                                                    : "נשלח תזכורת ב־19:00 בערב שלפני כל יום צילום.",
