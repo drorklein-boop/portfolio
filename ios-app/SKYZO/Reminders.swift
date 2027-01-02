@@ -31,6 +31,7 @@ struct Shoot {
 final class Reminders {
     private let center = UNUserNotificationCenter.current()
     private let askedKey = "reminders.askedFor"   // ימי הצילום שכבר שאלנו עליהם
+    private let countKey = "reminders.askCount"
     private let maxAsks = 3
     private var last: (shoots: [Shoot], english: Bool)?
 
@@ -51,7 +52,7 @@ final class Reminders {
                 switch settings.authorizationStatus {
                 case .authorized, .provisional, .ephemeral:
                     self.schedule(future, english: english)
-                case .notDetermined where self.asked.count < self.maxAsks && future.contains(where: { !self.asked.contains($0.id) }):
+                case .notDetermined where self.askCount < self.maxAsks && future.contains(where: { !self.asked.contains($0.id) }):
                     self.ask(future, english: english, from: vc)
                 default:
                     break
@@ -60,6 +61,7 @@ final class Reminders {
         }
     }
 
+    private var askCount: Int { UserDefaults.standard.integer(forKey: countKey) }
     private var asked: [String] { UserDefaults.standard.stringArray(forKey: askedKey) ?? [] }
 
     private func ask(_ shoots: [Shoot], english: Bool, from vc: UIViewController, tries: Int = 10) {
@@ -70,8 +72,10 @@ final class Reminders {
             }
             return
         }
-        guard let new = shoots.first(where: { !asked.contains($0.id) }) else { return }
-        UserDefaults.standard.set(asked + [new.id], forKey: askedKey)
+        guard shoots.contains(where: { !asked.contains($0.id) }) else { return }
+        // מסמנים את כל הימים הקיימים, כדי לשאול שוב רק כשנוסף יום חדש
+        UserDefaults.standard.set(Array(Set(asked + shoots.map { $0.id })), forKey: askedKey)
+        UserDefaults.standard.set(askCount + 1, forKey: countKey)
         let a = UIAlertController(title: english ? "Remind you the evening before?" : "להזכיר לכם בערב לפני?",
                                   message: english ? "We'll send a reminder at 19:00 on the evening before each shooting day."
                                                    : "נשלח תזכורת ב־19:00 בערב שלפני כל יום צילום.",
