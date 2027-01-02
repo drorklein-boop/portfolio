@@ -1,0 +1,18 @@
+SKYZO helps recreational drone pilots in Israel check a location before flying. Coverage is Israel only.
+
+How to try it:
+1. Tap the search box, type "Yeruham" and tap the search button, or tap any spot on the map.
+2. The card shows whether the spot is inside a restricted area, and the hourly wind, rain and visibility.
+3. Tap the globe or EN button to switch the app to English.
+
+No sign-in is needed for the map, search and forecast. An account is only needed to save shooting days. Sign-in uses a one-time code sent by email, so there is no password. Any email address you can open will work.
+
+Features beyond the website: a local notification at 19:00 on the evening before each saved shooting day, a dedicated offline screen, and sharing a shooting day as a calendar file from the iOS share sheet.
+
+Current notice: because of the security situation in Israel, the app shows a red notice that flying is not allowed right now. This is intentional. It is controlled from our side and is removed when officials reopen the airspace.
+
+Account deletion: tap the account button, then "Delete account".
+
+Location is used only after the user taps "My location", to check that spot.
+
+SKYZO is an independent app and is not affiliated with any government body. Sources are listed in the app under "Sources".

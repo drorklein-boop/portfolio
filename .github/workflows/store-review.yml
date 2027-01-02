@@ -1,0 +1,24 @@
+name: SKYZO App Store review
+# בוחר בנייה, שומר הסבר לבודק ומגיש לבדיקה. השחרור ידני.
+on:
+  push:
+    branches: [ios-app]
+    paths: ['review/**']
+permissions:
+  contents: read
+concurrency: store-review
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: apple
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install pyjwt==2.10.1 cryptography==44.0.0 requests==2.32.3
+      - run: python review/submit.py
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
