@@ -1,5 +1,5 @@
 name: SKYZO Mac page build
-# בוחר בנייה לדף ה-Mac ושומר הסבר לבודק. לא מגיש.
+# בוחר בנייה לדף ה-Mac שומר הסבר לבודק ומגיש לבדיקה. השחרור ידני.
 on:
   push:
     branches: [ios-app]
@@ -17,7 +17,7 @@ jobs:
         with:
           persist-credentials: false
       - run: pip install pyjwt==2.10.1 cryptography==44.0.0 requests==2.32.3
-      - run: python review-mac/prepare.py
+      - run: python review-mac/submit.py
         env:
           KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
