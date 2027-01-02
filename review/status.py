@@ -21,3 +21,7 @@ if a.get('demoAccountRequired'):  # הכניסה לא חובה, ויש רק קו
     a = api('PATCH', f"appStoreReviewDetails/{d['id']}", {'data': {'type': 'appStoreReviewDetails', 'id': d['id'], 'attributes': {'demoAccountRequired': False}}})['data']['attributes']
 note(f"sign-in required: {a.get('demoAccountRequired')}, has account name: {bool(a.get('demoAccountName'))}, notes: {len(a.get('notes') or '')}")
 note(f"state: {v['attributes']['appStoreState']}, release: {v['attributes']['releaseType']}")
+b = api('GET', f'builds?filter[app]={APP}&filter[version]={BUILD}&filter[preReleaseVersion.platform]=IOS&limit=1')['data'][0]
+bd = api('GET', f"builds/{b['id']}/buildBetaDetail")['data']['attributes']
+gs = api('GET', f'apps/{APP}/betaGroups')['data']
+note(f"testflight build {BUILD}: {bd.get('internalBuildState')}, auto notify: {bd.get('autoNotifyEnabled')}, groups: {[(g['attributes'].get('isInternalGroup'), g['attributes'].get('hasAccessToAllBuilds')) for g in gs]}")
