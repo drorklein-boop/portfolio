@@ -1,0 +1,24 @@
+name: SKYZO Mac store page
+# מכין את דף ה-Mac ב-App Store Connect. לא מגיש לבדיקה.
+on:
+  push:
+    branches: [ios-app]
+    paths: ['store-mac/**']
+permissions:
+  contents: read
+concurrency: store-mac
+jobs:
+  mac-page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: apple
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install pyjwt==2.10.1 cryptography==44.0.0 requests==2.32.3
+      - run: python store-mac/upload.py
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
