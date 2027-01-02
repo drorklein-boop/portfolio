@@ -1,5 +1,5 @@
 name: SKYZO App Store review
-# בוחר בנייה, שומר הסבר לבודק ומגיש לבדיקה. השחרור ידני.
+# בודק את מצב הבדיקה של אפל. להגשה חדשה להריץ את submit.py.
 on:
   push:
     branches: [ios-app]
@@ -17,7 +17,7 @@ jobs:
         with:
           persist-credentials: false
       - run: pip install pyjwt==2.10.1 cryptography==44.0.0 requests==2.32.3
-      - run: python review/submit.py
+      - run: python review/status.py
         env:
           KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
