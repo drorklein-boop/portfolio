@@ -17,7 +17,7 @@ def api(m, path, body=None):
 v = [v for v in api('GET', f'apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=10')['data'] if v['attributes']['versionString'] == '1.0'][0]
 d = api('GET', f"appStoreVersions/{v['id']}/appStoreReviewDetail")['data']
 a = d['attributes']
-if a.get('demoAccountRequired') and not a.get('demoAccountName'):
+if a.get('demoAccountRequired'):  # הכניסה לא חובה, ויש רק קוד במייל
     a = api('PATCH', f"appStoreReviewDetails/{d['id']}", {'data': {'type': 'appStoreReviewDetails', 'id': d['id'], 'attributes': {'demoAccountRequired': False}}})['data']['attributes']
 note(f"sign-in required: {a.get('demoAccountRequired')}, has account name: {bool(a.get('demoAccountName'))}, notes: {len(a.get('notes') or '')}")
 note(f"state: {v['attributes']['appStoreState']}, release: {v['attributes']['releaseType']}")
