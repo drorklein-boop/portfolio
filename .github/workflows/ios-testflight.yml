@@ -1,0 +1,52 @@
+name: SKYZO to TestFlight
+# רץ רק כשמעדכנים את ios-app/release.txt בענף ios-app. מעלה ל־TestFlight בלבד, לא מגיש לחנות.
+on:
+  push:
+    branches: [ios-app]
+    paths: ['ios-app/release.txt']
+permissions:
+  contents: read
+concurrency: testflight
+jobs:
+  upload:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    environment: apple
+    defaults:
+      run:
+        working-directory: ios-app
+    env:
+      TEAM: D9PD4P9BD8
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: brew install xcodegen && xcodegen generate
+      - name: Archive and upload
+        env:
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -o pipefail
+          if [ -z "$KEY_ID" ] || [ -z "$ISSUER" ] || [ -z "$KEY_P8" ]; then echo "::error::Apple key is missing in the apple environment"; exit 1; fi
+          K="$RUNNER_TEMP/key.p8"; (umask 077; printf '%s\n' "$KEY_P8" > "$K"); unset KEY_P8
+          trap 'rm -f "$K"' EXIT
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          fail() { grep -E 'error:|FAILED' "$1" | sort -u | head -9 | sed 's/^/::error::/'; exit 1; }
+          xcodebuild -project SKYZO.xcodeproj -scheme SKYZO -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/SKYZO.xcarchive CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$TEAM" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" "${AUTH[@]}" archive > archive.log 2>&1 || fail archive.log
+          cat > export.plist <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>upload</string>
+          <key>signingStyle</key><string>automatic</string>
+          <key>teamID</key><string>$TEAM</string>
+          <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath build/SKYZO.xcarchive -exportOptionsPlist export.plist \
+            -exportPath build/out "${AUTH[@]}" > export.log 2>&1 || fail export.log
+          echo "::notice::uploaded build $GITHUB_RUN_NUMBER to TestFlight"
